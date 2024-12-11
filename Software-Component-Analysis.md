@@ -18,3 +18,43 @@ streams["Streams"]:8
 channels["Channels"]:8
 common["Common"]:8
 ```
+
+# Packages
+
+This section is subdivided into sections for each software package, with the interdependencies clearly documented.  The following diagram shows the package dependencies. Note that _dependency relationships do not necessarily match logical-layer relationships_.
+
+```mermaid
+flowchart TD
+
+common["Common"]
+standalone["Standalone"]
+auth["Auth"]
+streams["Streams"]
+socks5["SOCKS5"]
+channels["Channels"]
+consensus-common["Consensus Common"]
+pbft["PBFT"]
+consensus["Consensus"]
+consensus-ex{{"Consensus Executable"}}
+
+auth --> common
+streams --> common
+streams --> auth
+socks5 --> common
+socks5 --> streams
+channels --> common
+channels --> streams
+channels --> socks5
+channels --> auth
+consensus-common --> auth
+consensus-common --> common
+pbft --> consensus-common
+consensus --> channels
+consensus --> streams
+consensus --> consensus-common
+consensus --> auth
+consensus --> pbft
+consensus --> common
+consensus-ex --> standalone
+consensus-ex --> consensus
+```
