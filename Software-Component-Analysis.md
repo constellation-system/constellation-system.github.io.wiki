@@ -114,3 +114,11 @@ The PBFT package is an implementation of the Castro-Liskov PBFT protocol, within
 * Repository: [constellation-pbft](https://github.com/constellation-system/constellation-pbft)
 * Status: Steady
 * Dependencies: `consensus-common`
+
+## Consensus
+
+The `consensus` package provides the consensus component as an embeddable component, as well as an optional standalone executable that can be used as a system service.
+
+* **Repository**: [constellation-consensus](https://github.com/constellation-system/constellation-consensus)
+* **Status**: Prototype
+* **Dependencies**: `common`, `streams`, `auth`, `channels`, `consensus-common`, `standalone`
