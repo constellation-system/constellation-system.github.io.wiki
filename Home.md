@@ -31,3 +31,46 @@ Conceptually, a Constellation application can be thought of as some shared state
 Constellation applications generally may have some notion of execution that can occur independent of any client in response to successful execution of a transactions, which may in turn generate and dispatch additional transactions. This asynchronous execution is managed by peer nodes, and may make use of the distributed network to coordinate and parallelize work.
 
 Clients interact with a Constellation application by sending requests (queries or transactions) through a peer. Clients can also subscribe to event notifications, which can be generated as a result of consensus rounds, state updates, or other sources.
+
+# Deployment Architecture
+
+Constellation's deployment architecture consists of a number of _components_ connected by various types of channels.  The following diagram shows a high-level view of the different components and channels, and how they connect with one another.
+
+![Component Diagram](https://github.com/user-attachments/assets/af4c7770-6cae-43a1-ba49-e5d0cf9a0c73)
+
+## Channels
+
+As Constellation is a distributed systems platform, communication channels occupy a central role.  There are two kinds of channel abstractions:
+
+* **Far Channels**: Far channels are connectionless unreliable datagram channels, with a fixed (often small) packet size.  The far channel abstraction is intended to be compatible with very hostile or austere communications, such as 1) space communications, including interplanetary latencies, 2) covert communications, which may involve highly constrained steganographic channels and very long latencies, 3) highly-degraded, physically-hazardous environments, such as disaster or combat zones.  UDP is a workable mental model for far channels, though packet radio or steganographic channels are more representative of the environmental constraints.
+* **Near Channels**: Near channels are connected stream protocols, operating in fairly normal, friendly conditions.  Near channels can be treated as standard TCP channels.  They are intended primarily for local command channels, and are not designed to be resilient against Constellation's operating environment assumptions.
+
+Far channels are the default communication abstraction, and should be the only one used for communications between distributed agents.  Near channels should be used only for "local" communications between components on a single node, or from clients near a node.
+
+Unix datagram and stream sockets are supported for far and near channels respectively, and can be used for machine-local communications between components.  Additionally, the internal reactive streams API allows for channels to be omitted altogether, and for components to be directly integrated with one another.
+
+## Components
+
+Constellation components are individual software services or APIs that can be deployed to a machine representing a node.  In general, it is possible to deploy different combinations of these to a given node.  The following is a summary of each component, which will be described in its own subsection:
+
+* **Peer**: The peer component acts as an access point into the distributed system, providing a connection point to clients, collecting and validating requests, dispatching them to the right consensus pool, and dispatching transactions to the right services when a consensus pool produces a batch, and sending notifications to clients when appropriate.
+* **Consensus**: The consensus component is responsible for carrying out the consensus protocol that maintains a consistent world-view across all peers having access to a given consensus pool.
+* **Service**: Service components are individual transaction processors that know how to execute a family of requests and maintain a local copy of a database or other distributed program state.
+* **Client**: The client API is used to interact with a particular service through the peer component.  It is assumed this will be integrated into a larger application.
+* **Comm**: Comms are an optional kind of component that allow other components to easily talk through a far-link channel with a complex protocol.  Examples include: steganographic channels (which may involve posting to/scanning many sources, and may involve a complex scheduling system to avoid detection), epidemic multicast protocols, packet radio interfaces.  Comms allow the management of these protocols to take place in a separate application that acts similar to a proxy.
+
+### Peer
+
+The peer component acts as the primary access point into the distributed system, and can be viewed as a kind of "broker".  Peers manage all of the following:
+
+* Receiving, validating, and servicing requests from clients, including both queries and transactions.
+* Managing and servicing notification subscriptions for clients, and sending notifications when needed.
+* Forming batches and dispatching them to the appropriate consensus pools.
+* Receiving and recording committed batches from consensus pools.
+* Dispatching requests to services to execute committed transactions, and receiving and recording results.
+* Transmitting information about transactions to other peers, so they may execute transactions as well.
+
+The primary task of the peer component is access control.  It is responsible for enforcing access control policies for all requests, and for verifying all communications from other peers.  Aside from this task, a peer is little more than a bookkeeper and dispatcher.  It communicates with other peers, but only to transfer the contents of transactions, not to synchronize data or manage requests.  It relies on the consensus and service components to manage the functionality of the distributed system:
+
+* The consensus component manages the strong ordering of operations in the system.  Peers submit batched transaction requests to one or more consensus nodes, while also listening for committed batch notifications.  This guarantees that all peers will see a consistent ordering of transactions for each consensus pool.
+* The service component(s) manage the execution of transactions, and update local copies of the associated databases or durable state.
