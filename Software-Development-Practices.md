@@ -48,4 +48,11 @@ Feature branches will always be squashed before being committed back to their ta
 
 ### Merging Procedures
 
-When work on a feature branch reaches its conclusion, it is prepared and merged back into its target branch (usually `devel`).  The steps for doing this are as follows:
+When work on a feature branch reaches its conclusion, it is prepared and merged back into its target branch (usually devel).  The steps for doing this are as follows:
+1. Update the feature branch from its merge target.
+1. Ensure that the feature branch is up to the quality standards of the target.  This usually means ensuring all tests pass, clean linting, etc.  With release target branches, this will involve updating documentation, examples and other artifacts.
+1. Conduct any code review and fix all issues.
+1. Verify CI/CD builds and tests are successful, that any coverage targets have been met, and that any other automated commit-gates are satisfied.
+1. Verify that all commits have been properly signed.
+1. Squash all commits, have authors and code reviewers sign the single commit.
+1. Merge the feature branch.
