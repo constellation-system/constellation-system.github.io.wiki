@@ -9,3 +9,6 @@ Constellation is meant to support a range of activities from research and advanc
 | Experimental |                       |             |             |             |                |                  |               |
 | Pre-Merge    | Recommended           | Recommended |             |             | Recommended    |                  |               |
 | Development  | N/A                   | Required    | Recommended |             | Required       | Recommended      | Recommended   |
+| Pre-Release  | Required              | Required    | Required    | Required    | Required       | Required         | Required      |
+| Production   | Required              | Required    | Required    | Required    | Required       | Required         | Required      |
+
