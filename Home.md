@@ -38,6 +38,10 @@ Constellation's deployment architecture consists of a number of _components_ con
 
 ![Component Diagram](https://github.com/user-attachments/assets/af4c7770-6cae-43a1-ba49-e5d0cf9a0c73)
 
+Each component here is a software component, which may be embedded into a larger application, or may be run as a standalone executable.  Constellation's architecture resists associating components with individual machines or "nodes", as multiple components may be deployed to the same machine, or spread amongst several (among other things, this makes hardware-level isolation transparent).
+
+In general, communications between peer and consensus components are expected to happen over a hostile network environment, and must exclusively utilize far channels.  Communications between peers and services and clients, however, may be assumed to be local and over a fairly reliable network, thus near channels may be used.
+
 ## Channels
 
 As Constellation is a distributed systems platform, communication channels occupy a central role.  There are two kinds of channel abstractions:
@@ -51,7 +55,7 @@ Unix datagram and stream sockets are supported for far and near channels respect
 
 ## Components
 
-Constellation components are individual software services or APIs that can be deployed to a machine representing a node.  In general, it is possible to deploy different combinations of these to a given node.  The following is a summary of each component, which will be described in its own subsection:
+Constellation components are individual software services or APIs that can be embedded into a larger application or run as a standalone executable.  In general, it is possible to deploy different combinations of these to a given node.  The following is a summary of each component, which will be described in its own subsection:
 
 * **Peer**: The peer component acts as an access point into the distributed system, providing a connection point to clients, collecting and validating requests, dispatching them to the right consensus pool, and dispatching transactions to the right services when a consensus pool produces a batch, and sending notifications to clients when appropriate.
 * **Consensus**: The consensus component is responsible for carrying out the consensus protocol that maintains a consistent world-view across all peers having access to a given consensus pool.
@@ -74,3 +78,12 @@ The primary task of the peer component is access control.  It is responsible for
 
 * The consensus component manages the strong ordering of operations in the system.  Peers submit batched transaction requests to one or more consensus nodes, while also listening for committed batch notifications.  This guarantees that all peers will see a consistent ordering of transactions for each consensus pool.
 * The service component(s) manage the execution of transactions, and update local copies of the associated databases or durable state.
+
+#### Communications
+
+Peers communicate to each other component in the system, meaning that they act as a "hub" of sorts:
+
+* **Peer**: Peers communicate to other peers using far channels.
+* **Service**: Peers communicate requests to services using near channels.
+* **Consensus**: Peers communicate requests to consensus nodes using far channels.
+* **Client**: Peers can communicate to clients using either near or far channels.
