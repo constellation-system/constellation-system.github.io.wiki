@@ -39,3 +39,13 @@ Constellation uses a git workflow inspired by [gitflow](https://www.atlassian.co
 * `release-X` branches: branches tracking releases, with X being replaced by the version number of the release.  These are treated similarly to the `devel` branch, but specifically track changes made against supported releases.  These branches are maintained at the production maturity level.
 * Feature branches: branches from either `devel` or a release branch, representing development of a specific feature.  Feature branches do not need to meet the same maturity requirements as `devel` and release branches, and can have any maturity level.  As they progress towards integration into `devel`, they will necessarily adopt pre-merge and ultimately development maturity levels.
 Release candidate branches: branches from `devel` leading up to a release, on which all pre-release work for a particular release takes place.  These branches should be maintained at the pre-release maturity level.
+
+## Feature Branch Management
+
+All development should take place on feature branches.  Changes should never be committed directly to `devel` or a `release-X` branch in most cases.  The only exceptions to this are to fix specific issues, such a botched merge.  Feature branches are created off of a target (usually `devel` or a `release-X` branch) in order to work on a specific feature or set of features.  For large or complex features worked on by many people, a feature branch may itself act as a mini-`devel`, and may institute its own maturity practices and quality gates.  This will generally be done with the approval of the project.
+
+Feature branches will always be squashed before being committed back to their target; thus, they may be squashed and/or rebased as convenience dictates.
+
+### Merging Procedures
+
+When work on a feature branch reaches its conclusion, it is prepared and merged back into its target branch (usually `devel`).  The steps for doing this are as follows:
