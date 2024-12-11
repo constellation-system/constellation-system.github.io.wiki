@@ -12,3 +12,6 @@ Constellation is meant to support a range of activities from research and advanc
 | Pre-Release  | Required              | Required    | Required    | Required    | Required       | Required         | Required      |
 | Production   | Required              | Required    | Required    | Required    | Required       | Required         | Required      |
 
+## Experimental
+
+The experimental maturity level is meant to support exploratory work not currently targeted for integration back into anything.  This is meant for research projects, or for investigation of major architectural changes.  It imposes minimal limitations on development, but also requires the most work to merge changes back in.  Generally, experimental branches will be converted to one or more feature branches in order to merge the changes back into `devel`.
