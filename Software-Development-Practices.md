@@ -19,3 +19,23 @@ The experimental maturity level is meant to support exploratory work not current
 ## Pre-Merge
 
 Pre-merge branches represent the dedicated development of a specific feature or set of changes with a common theme.  These branches may persist for some time, and may end up spawning multiple sub-feature branches that are merged back into `devel`.  The exact quality practices followed on a feature branch may vary depending on the nature of the branch and its longevity.  For short-lived pre-merge branches intended to be merged on a relatively short timeline, the all tests pass and clean lint requirements will generally be upheld, but there is little need to track the `devel` branch and merge in new changes.  Longer-lived pre-merge branches will need to maintain coherence with `devel`, but may develop changes that break the existing test suites for long periods of time.
+
+## Development
+
+Development branches should represent relatively stable states in the development process.  They should maintain a state where all tests pass, so as to assure monotonically-increasing quality and stability.  At no point should there be any kind of "known failure" list, including removal or disabling of tests.  Development branches should also maintain style and code quality standards.  The `cargo clippy` lining tool should always pass cleanly, as should `cargo fmt`, and any additional static analysis tools should report clean results.  However, as development branches represent ongoing development, it is not necessarily wise to maintain coverage targets and documentation rigorously, as APIs and code structure are not considered completely stable.
+
+## Pre-Release
+
+Pre-release branches represent work in the process of preparation for a release.  These branches should represent release candidates that are actively undergoing release testing and certification.  Development branches will undergo a stabilization period involving test expansion and stabilization, instituting system- and stress-testing, and documentation prior to transitioning to this state.  Additionally, the level of documentation and test coverage may start off relatively low, and be steadily increased as the branch progresses towards release.
+
+## Production
+
+Production branches are intended for use by general audiences.  They must meet strict quality guidelines, test coverage and stability, and must be thoroughly documented so as to be usable by third parties.
+
+# Revision Control
+
+Constellation uses a git workflow inspired by [gitflow](https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow).  This maintains the following branches:
+* `devel`: the primary development branch.  This branch is the target of all merges, and represents the "current state" of development.  Each individual commit in `devel` should represent a complete, non-breaking change, an it should be possible to rewind `devel` to any commit and have the basic quality requirements met.  This branch is maintained at the development maturity level.
+* `release-X` branches: branches tracking releases, with X being replaced by the version number of the release.  These are treated similarly to the `devel` branch, but specifically track changes made against supported releases.  These branches are maintained at the production maturity level.
+* Feature branches: branches from either `devel` or a release branch, representing development of a specific feature.  Feature branches do not need to meet the same maturity requirements as `devel` and release branches, and can have any maturity level.  As they progress towards integration into `devel`, they will necessarily adopt pre-merge and ultimately development maturity levels.
+Release candidate branches: branches from `devel` leading up to a release, on which all pre-release work for a particular release takes place.  These branches should be maintained at the pre-release maturity level.
