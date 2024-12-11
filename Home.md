@@ -87,3 +87,61 @@ Peers communicate to each other component in the system, meaning that they act a
 * **Service**: Peers communicate requests to services using near channels.
 * **Consensus**: Peers communicate requests to consensus nodes using far channels.
 * **Client**: Peers can communicate to clients using either near or far channels.
+
+### Consensus 
+
+The purpose of the consensus component is to execute the consensus protocol for one or more consensus pools.  Individual instances of the consensus component are called "consensus parties".  A consensus party maintains a separate state machine and consensus engine for each consensus pool.  Consensus parties generally do *not* have visibility into the contents of the transactions they handle through the consensus protocol.  In order to keep message sizes small and to facilitate batching, most transactions are represented as cryptographic hashes, and the full contents of the transaction are never needed by the consensus protocol.
+
+The exception to this are protocol control transactions, which affect the nature of the consensus protocol itself.  These include the following:
+
+* Admitting new parties to the consensus pool, or removing existing parties.
+* Changing authorization rules for who is permitted to submit transactions.
+* Per-protocol control messages, such as a view change in PBFT.
+
+Consensus components can be configured in one of two modes, depending on the configuration of the larger system:
+
+* **Independent** (default): In independent mode, the consensus party will form its own connections with other consensus parties, and will transmit consensus messages itself.  This is the typical mode of operation for most cases.
+* **Subordinate**: In subordinate mode, the consensus party will expect to receive all consensus messages through a designated peer, and will forward all outgoing messages to the same peer.  It will not communicate on its own.  This mode places a higher burden on the peer, and is intended only for situations where communications must be carefully controlled for security reasons.
+
+#### Communications
+
+A consensus party only communicates to other consensus parties and peers:
+
+* **Consensus**: In independent mode, a consensus party communicates to other consensus parties using far links.  In subordinate mode, a consensus party does not communicate directly to other consensus parties.
+* **Peer**: In both modes, a consensus party communicates with any peer using a far link, through which it receives transaction batches, and sends notifications.  In subordinate mode, the consensus party also maintains a near-link control channel with a specific peer, through which all consensus protocol traffic is forwarded.
+
+### Service
+
+The service component represents the execution portion of a distributed application.  It is responsible for implementing the transactions and queries that make up the API, and for carrying on any asynchronous execution that needs to happen in response to events.
+
+The service component will consist of a standard harness that runs as a standalone deamon and connects to a peer, together with an interface for implementing the specific transaction processing functionality.  Each individual application will then need to implement their own transaction processors and request message formats.  This resulting program will then run as a service, and will establish a connection to a peer, which will use the service to execute transactions and maintain its local state.
+
+#### Communications
+
+A service instance is wholly subordinate to a single peer, and only communicates to it:
+
+* **Peer**: A service communicates to a peer through a near-link control channel, through which it receives requests and sends results.
+
+### Client
+
+Constellation clients are other applications that make use of the client API to communicate with peers in order to send requests and receive results and notifications.  The nature of these requests and notifications will depend entirely on the distributed application itself; the client API simply provides a generic framework for communicating with a distributed application running within a Constellation network.
+
+#### Communications
+
+Constellation clients communicate exclusively with peers:
+
+* **Peer**: The client API facilitates communications with peers in order to send requests and receive both results and notifications.  This can always occur over near-link channels.  Depending on the nature of the application protocol, far-link channels may be supported as well.  Communication through a channel controlled by a comm service is also an option.
+
+### Comm
+
+The comm component is optional, and not necessary for basic system configurations.  Comms are standalone system services that implement more complex communications protocols, which are then transformed into basic near- or far-channel style traffic.  As an example, a comm might exist which implements far-channel style traffic over steganographic channels using internet media sites as a cover.  Such a channel is a highly complex protocol in its own right, and the process of sending and receiving messages using it is highly nontrivial.  Rather than integrate the logic and configuration for maintaining such channels directly into Constellation components (which might well dwarf the Constellation logic itself), it is desirable to run this channel as a separate service.  The steganographic channel comm would then be a standalone service that manages the details of the steganographic channel, and which presents a socket interface through which Constellation components can send and receive traffic "normally" (though likely with very high latencies).
+
+The following are other examples of complex channels that will likely exist as separate comm services:
+
+* **Epidemic Multicast Protocols**: Epidemic protocols maintain a confluent, content-addressed distributed database, and will likely require a substantial amount of configuration.  They can be used to implement the kind of multicast protocols that consensus protocols want, as well as other useful functionality for distributed systems; thus the comm service may also have a control channel, allowing Constellation components to make use of it in other ways.
+* **Packet Radio**: Far channels are compatible with the basic operating assumptions of packet radio interfaces; however, such interfaces in practice involve a substantial amount of configuration and management of their own.  Packet radio interfaces can thus be implemented as comm services.
+* Steganographic Channels: Far channels are also compatible with the operating assumptions of keyed steganographic channels.  Actually implementing practical steganographic channels is a significant effort in its own right; however, requiring an entire apparatus for managing covertext channels, scheduling and disseminating steganographic messages, and scanning various hidden channel locations for incoming messages.  This can be implemented as a comm service.
+
+#### Communications
+
+Comm services communicate in a different fashion than other Constellation components.  Conceptually, comm services are interposed as "bridges" between other components, and serve to translate far-link traffic into some other protocol, which is then translated back into far-link traffic on the other side.  Thus, they will tend to present a far-link channel to which any Constellation component can connect.  For some comm services, it is highly advantageous for this channel to be a Unix datagram socket, as such sockets have no limit to packet size, and some comm services may have a preference for very large packets (for example, a packet radio interface that performs error-correction using polar codes will tend to prefer large messages).
