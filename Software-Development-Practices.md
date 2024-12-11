@@ -56,3 +56,27 @@ When work on a feature branch reaches its conclusion, it is prepared and merged 
 1. Verify that all commits have been properly signed.
 1. Squash all commits, have authors and code reviewers sign the single commit.
 1. Merge the feature branch.
+
+# Release Planning and Process
+
+Releases should have a planned set of features, and should consist of two phases.  The first phase is principal development, wherein the planned features are developed.  The second is release engineering, which focuses on improving stability, maturity, and ultimately preparing for release.
+
+## Principal Development
+
+The release plan should identify three major milestones, with criteria for each:
+
+* **Minimum Operating Capacity (MOC)**: This should represent the point at which the planned features or expansions can be assembled into a bare minimum operational system, which can then be subjected to basic system tests.  Past MOC, development should generally build onto the initial system structure, as opposed to building components or features in isolation, though this is not a hard and fast rule.
+* **Initial Operating Capacity (IOC)**: This should represent the point at which a basic "skeleton" of the planned features or expansions are in place, and the whole system can be demonstrated.  Substantial portions of the planned features may be missing, and performance may not be up to the desired level.  This is the point where the system can be subjected to basic end-to-end testing.  This roughly corresponds to "alpha".
+* **Full Operating Capacity (FOC)**: This should represent the point at which all targeted features are complete, and the system has reached a level of stability and maturity that it can be subjected to stress-testing, field-testing, and use by external users.  This roughly corresponds to "beta".
+
+## Release Engineering
+
+The following are the milestones for release engineering:
+
+* **Feature Freeze**: Work on and changes to features ceases, and the current state of features represents what is expected to be released.  Further work focuses on stabilization.
+* **Satisfactory Coverage**: Unit test coverage has reached the point where it is considered satisfactory, as have system and end-to-end tests.  Stress-tests are considered to be sufficient.  User testing has expanded to the point where it provides suitable input.
+* **Zero-Bug Backlog**: This refers to a point where there are no outstanding issues targeted at the current release older than 24 hours.  This alone does not ensure stability, but rather than the backlog of issues has been cleared.
+* **Code Freeze**: Development ceases, and only approved changes are committed past this point.  Pre-release code review and documentation begins.  All changes must correspond to critical issues identified in code review, or bugs identified in testing.
+Release Candidate: Release candidates are tagged and subsequently put through pre-release testing.
+* **Quiet Period**: The release candidate is subjected to release testing (including stress-, user-, and field-testing for a specific length of time.  It must undergo testing for this period without any critical issues being identified.  Once it passes this period, it is considered certified for release.
+* **Release**: Branches are updated and merged as necessary, language-specific packages are created and uploaded, OS-specific installation packages are generated and distributed, and any release announcements are made.
