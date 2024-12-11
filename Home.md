@@ -61,7 +61,7 @@ Constellation components are individual software services or APIs that can be em
 * **Consensus**: The consensus component is responsible for carrying out the consensus protocol that maintains a consistent world-view across all peers having access to a given consensus pool.
 * **Service**: Service components are individual transaction processors that know how to execute a family of requests and maintain a local copy of a database or other distributed program state.
 * **Client**: The client API is used to interact with a particular service through the peer component.  It is assumed this will be integrated into a larger application.
-* **Comm**: Comms are an optional kind of component that allow other components to easily talk through a far-channel with a complex protocol.  Examples include: steganographic channels (which may involve posting to/scanning many sources, and may involve a complex scheduling system to avoid detection), epidemic multicast protocols, packet radio interfaces.  Comms allow the management of these protocols to take place in a separate application that acts similar to a proxy.
+* **Comm**: Comms are an optional kind of component that allow other components to easily talk through a far channel with a complex protocol.  Examples include: steganographic channels (which may involve posting to/scanning many sources, and may involve a complex scheduling system to avoid detection), epidemic multicast protocols, packet radio interfaces.  Comms allow the management of these protocols to take place in a separate application that acts similar to a proxy.
 
 ### Peer
 
@@ -88,7 +88,7 @@ Peers communicate to each other component in the system, meaning that they act a
 * **Consensus**: Peers communicate requests to consensus nodes using far channels.
 * **Client**: Peers can communicate to clients using either near or far channels.
 
-### Consensus 
+### Consensus
 
 The purpose of the consensus component is to execute the consensus protocol for one or more consensus pools.  Individual instances of the consensus component are called "consensus parties".  A consensus party maintains a separate state machine and consensus engine for each consensus pool.  Consensus parties generally do *not* have visibility into the contents of the transactions they handle through the consensus protocol.  In order to keep message sizes small and to facilitate batching, most transactions are represented as cryptographic hashes, and the full contents of the transaction are never needed by the consensus protocol.
 
@@ -136,7 +136,7 @@ Constellation clients communicate exclusively with peers:
 
 ### Comm
 
-The comm component is optional, and not necessary for basic system configurations.  Comms are standalone system services that implement more complex communications protocols, which are then transformed into basic near- or far-channel style traffic.  As an example, a comm might exist which implements far-channel style traffic over steganographic channels using internet media sites as a cover.  Such a channel is a highly complex protocol in its own right, and the process of sending and receiving messages using it is highly nontrivial.  Rather than integrate the logic and configuration for maintaining such channels directly into Constellation components (which might well dwarf the Constellation logic itself), it is desirable to run this channel as a separate service.  The steganographic channel comm would then be a standalone service that manages the details of the steganographic channel, and which presents a socket interface through which Constellation components can send and receive traffic "normally" (though likely with very high latencies).
+The comm component is optional, and not necessary for basic system configurations.  Comms are standalone system services that implement more complex communications protocols, which are then transformed into basic near- or far channel style traffic.  As an example, a comm might exist which implements far channel style traffic over steganographic channels using internet media sites as a cover.  Such a channel is a highly complex protocol in its own right, and the process of sending and receiving messages using it is highly nontrivial.  Rather than integrate the logic and configuration for maintaining such channels directly into Constellation components (which might well dwarf the Constellation logic itself), it is desirable to run this channel as a separate service.  The steganographic channel comm would then be a standalone service that manages the details of the steganographic channel, and which presents a socket interface through which Constellation components can send and receive traffic "normally" (though likely with very high latencies).
 
 The following are other examples of complex channels that will likely exist as separate comm services:
 
