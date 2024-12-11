@@ -4,11 +4,15 @@ Constellation is intended to be a distributed consensus platform suitable for re
 
 Constellation's overall system model is influenced by [Hyperledger Fabric](https://www.lfdecentralizedtrust.org/projects/fabric) and is intended to provide a similar platform for distributed applications in the long run. Constellation is not a blockchain, however, and is instead designed around a distributed database paradigm. It is also designed with a different operating environment in mind.
 
+# Quick Links
+
+* [Constellation Operating Environment and Threat Model](https://github.com/constellation-system/constellation-system.github.io/wiki/Constellation-Operating-Environment-and-Threat-Model)
+
 # Design Principles
 
 Constellation is intended to be a robust platform intended for deployment and use in a wide variety of real-world scenarios and operating environments. Its design philosophy is to build for survivability in the most hostile and austere conditions, and to treat any friendlier conditions as an optimization.
 
-The operating environment and threat model are described in the Constellation Operating Environment and Threat Model. This document should be considered as setting the "ground rules" that all system and component designs should assume.
+The operating environment and threat model are described in the [Constellation Operating Environment and Threat Model](https://github.com/constellation-system/constellation-system.github.io/wiki/Constellation-Operating-Environment-and-Threat-Model). This document should be considered as setting the "ground rules" that all system and component designs should assume.
 The following points further describe system design principles (in no particular order):
 
 * **Build Security In**: Constellation must be built with the assumption that it is operating in a hostile environment. Component design should consider that any other part of the system may be compromised. Where possible, "secure by default" configuration options should be provided (e.g. use of Unix sockets for machine-local communications, as opposed to loopback sockets). System design should proactively seek to minimize attack vectors, even at the expense of usability and extra features.
