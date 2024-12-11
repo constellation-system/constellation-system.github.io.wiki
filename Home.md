@@ -61,7 +61,7 @@ Constellation components are individual software services or APIs that can be em
 * **Consensus**: The consensus component is responsible for carrying out the consensus protocol that maintains a consistent world-view across all peers having access to a given consensus pool.
 * **Service**: Service components are individual transaction processors that know how to execute a family of requests and maintain a local copy of a database or other distributed program state.
 * **Client**: The client API is used to interact with a particular service through the peer component.  It is assumed this will be integrated into a larger application.
-* **Comm**: Comms are an optional kind of component that allow other components to easily talk through a far-link channel with a complex protocol.  Examples include: steganographic channels (which may involve posting to/scanning many sources, and may involve a complex scheduling system to avoid detection), epidemic multicast protocols, packet radio interfaces.  Comms allow the management of these protocols to take place in a separate application that acts similar to a proxy.
+* **Comm**: Comms are an optional kind of component that allow other components to easily talk through a far-channel with a complex protocol.  Examples include: steganographic channels (which may involve posting to/scanning many sources, and may involve a complex scheduling system to avoid detection), epidemic multicast protocols, packet radio interfaces.  Comms allow the management of these protocols to take place in a separate application that acts similar to a proxy.
 
 ### Peer
 
@@ -107,8 +107,8 @@ Consensus components can be configured in one of two modes, depending on the con
 
 A consensus party only communicates to other consensus parties and peers:
 
-* **Consensus**: In independent mode, a consensus party communicates to other consensus parties using far links.  In subordinate mode, a consensus party does not communicate directly to other consensus parties.
-* **Peer**: In both modes, a consensus party communicates with any peer using a far link, through which it receives transaction batches, and sends notifications.  In subordinate mode, the consensus party also maintains a near-link control channel with a specific peer, through which all consensus protocol traffic is forwarded.
+* **Consensus**: In independent mode, a consensus party communicates to other consensus parties using far channels.  In subordinate mode, a consensus party does not communicate directly to other consensus parties.
+* **Peer**: In both modes, a consensus party communicates with any peer using a far channel, through which it receives transaction batches, and sends notifications.  In subordinate mode, the consensus party also maintains a near-link control channel with a specific peer, through which all consensus protocol traffic is forwarded.
 
 ### Service
 
@@ -116,11 +116,13 @@ The service component represents the execution portion of a distributed applicat
 
 The service component will consist of a standard harness that runs as a standalone deamon and connects to a peer, together with an interface for implementing the specific transaction processing functionality.  Each individual application will then need to implement their own transaction processors and request message formats.  This resulting program will then run as a service, and will establish a connection to a peer, which will use the service to execute transactions and maintain its local state.
 
+An important difference between Constellation and other distributed platforms such as Hyperledger is that services in Constellation _can_ generate new transaction requests in response to completion of an existing one.  In this sense, a service can be thought of as a special kind of client, and may be implemented as such.
+
 #### Communications
 
 A service instance is wholly subordinate to a single peer, and only communicates to it:
 
-* **Peer**: A service communicates to a peer through a near-link control channel, through which it receives requests and sends results.
+* **Peer**: A service communicates to a peer through a near-channel control channel, through which it receives requests and sends results.
 
 ### Client
 
@@ -130,7 +132,7 @@ Constellation clients are other applications that make use of the client API to 
 
 Constellation clients communicate exclusively with peers:
 
-* **Peer**: The client API facilitates communications with peers in order to send requests and receive both results and notifications.  This can always occur over near-link channels.  Depending on the nature of the application protocol, far-link channels may be supported as well.  Communication through a channel controlled by a comm service is also an option.
+* **Peer**: The client API facilitates communications with peers in order to send requests and receive both results and notifications.  This can always occur over near channels.  Depending on the nature of the application protocol, far channels may be supported as well.  Communication through a channel controlled by a comm service is also an option.
 
 ### Comm
 
@@ -144,4 +146,4 @@ The following are other examples of complex channels that will likely exist as s
 
 #### Communications
 
-Comm services communicate in a different fashion than other Constellation components.  Conceptually, comm services are interposed as "bridges" between other components, and serve to translate far-link traffic into some other protocol, which is then translated back into far-link traffic on the other side.  Thus, they will tend to present a far-link channel to which any Constellation component can connect.  For some comm services, it is highly advantageous for this channel to be a Unix datagram socket, as such sockets have no limit to packet size, and some comm services may have a preference for very large packets (for example, a packet radio interface that performs error-correction using polar codes will tend to prefer large messages).
+Comm services communicate in a different fashion than other Constellation components.  Conceptually, comm services are interposed as "bridges" between other components, and serve to translate far channel traffic into some other protocol, which is then translated back into far channel traffic on the other side.  Thus, they will tend to present a far channel to which any Constellation component can connect.  For some comm services, it is highly advantageous for this channel to be a Unix datagram socket, as such sockets have no limit to packet size, and some comm services may have a preference for very large packets (for example, a packet radio interface that performs error-correction using polar codes will tend to prefer large messages).
