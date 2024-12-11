@@ -106,3 +106,11 @@ The `consensus-common` package provides a standard API for implementing new cons
 * **Repository**: [constellation-consensus-common](https://github.com/constellation-system/constellation-consensus-common)
 * **Status**: Prototype
 * **Dependencies**: `common`, `streams`
+
+## PBFT
+
+The PBFT package is an implementation of the Castro-Liskov PBFT protocol, within the framework of `consensus-common`.
+
+* Repository: [constellation-pbft](https://github.com/constellation-system/constellation-pbft)
+* Status: Steady
+* Dependencies: `consensus-common`
