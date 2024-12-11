@@ -1,0 +1,3 @@
+**_Constellation is under active development and has not been subjected to rigorous security evaluation.  Any security properties described in this document represent design goals, and not strong security guarantees or claims._**
+
+This page documents the decomposition of the entire Constellation architecture into its software components, and documents each major component and its implementation status. Note that the structure of the component decomposition does not necessarily reflect the structure of the deployment architecture; many components are likely to be shared amongst deployable artifacts, and the dependency structure among software components may give rise to a module structure very different from that of the deployment architecture.
