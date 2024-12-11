@@ -1,3 +1,20 @@
 **_Constellation is under active development and has not been subjected to rigorous security evaluation.  Any security properties described in this document represent design goals, and not strong security guarantees or claims._**
 
 This page documents the decomposition of the entire Constellation architecture into its software components, and documents each major component and its implementation status. Note that the structure of the component decomposition does not necessarily reflect the structure of the deployment architecture; many components are likely to be shared amongst deployable artifacts, and the dependency structure among software components may give rise to a module structure very different from that of the deployment architecture.
+
+# Logical Layers
+
+The following diagram shows a decomposition into logical layer at the level of the APIs defined by each package.  Note that this does not necessarily follow the package dependency relationships.  In particular, streams is logically "above" comms, though the package dependency relationship is deliberately opposite of that, so as to force streams to not incorporate low-level details from comms.
+
+```mermaid
+block-beta
+columns 8
+
+space:5 pex["Peer Executable"]:2 space
+cex["Consensus Executable"]:3 space service["Service Component"] peer["Peer Component"]:2 client["Client Component"]
+pbft["PBFT"] consensus["Consensus Component"]:2 space sc["Service Common"]:2 clc["Client Common"]:2
+cc["Consensus Common"]:2 auth["Auth"]:6
+streams["Streams"]:8
+channels["Channels"]:8
+common["Common"]:8
+```
