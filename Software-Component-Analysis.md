@@ -66,3 +66,19 @@ The `common` package exists to provide common functional components which have n
 * **Repository**: [constellation-common](https://github.com/constellation-system/constellation-common)
 * **Status**: Steady
 * **Dependencies**: None
+
+## Standalone
+
+The `standalone` package provides standard utilities for implementing Constellation components as standalone executables.  Most of the functionality revolves around configuration, setting up logging, and launching the component.  The primary purpose of this package is to ensure that Constellation OS services have a uniform standard for configuration and other interfaces to the host OS.
+
+* **Repository**: [constellation-standalone](https://github.com/constellation-system/constellation-standalone)
+* **Status**: In development
+* **Dependencies**: None
+
+## Streams
+
+The `streams` package provides an API inspired by the reactive streams concept for building applications that ultimately communicate via sockets. The streams API offers "push" and "pull" stream types, with push-streams supporting batching as a first-order design principle.  Streams present a steady communication abstraction at the level of "parties" or "groups", with the details of session establishment and maintenance, multiplexing, and selecting from multiple possible paths being hidden below the surface.
+
+* Repository: [constellation-streams](https://github.com/constellation-system/constellation-streams)
+* Status: Steady
+* Dependencies: `common`, `auth`
