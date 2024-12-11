@@ -63,6 +63,6 @@ consensus-ex --> consensus
 
 The `common` package exists to provide common functional components which have no dependencies themselves, but which are dependencies for many other packages with no clear primary user.  This serves to avoid introducing artificial dependencies over simple components, and to avoid cyclic dependencies.
 
-* **Repository**: [constellation-common](https://gitlab.jhuapl.edu/constellation1/constellation-base)
+* **Repository**: [constellation-common](https://github.com/constellation-system/constellation-common)
 * **Status**: Steady
 * **Dependencies**: None
