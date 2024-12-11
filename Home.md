@@ -7,6 +7,7 @@ Constellation's overall system model is influenced by [Hyperledger Fabric](https
 # Quick Links
 
 * [Constellation Operating Environment and Threat Model](https://github.com/constellation-system/constellation-system.github.io/wiki/Constellation-Operating-Environment-and-Threat-Model)
+* [Software Component Analysis](https://github.com/constellation-system/constellation-system.github.io/wiki/Software-Component-Analysis)
 * [Software Development Practices](https://github.com/constellation-system/constellation-system.github.io/wiki/Software-Development-Practices)
 
 # Design Principles
