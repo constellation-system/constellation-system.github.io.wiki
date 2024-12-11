@@ -95,6 +95,14 @@ The `streams` package provides an API inspired by the reactive streams concept f
 
 The `channels` package provides the low-level sockets interface used for communications in all components.  Its primary abstraction is a "channel" which will attempt to manage a single socket and its associated sessions.  Two families are provided: "near channels" and "far channels".  Near channels represent TCP-style reliable streams.  Far channels represent UDP-style unreliable datagram protocols that nonetheless may have a notion of sessions.
 
-* Repository: [constellation-channels](https://github.com/constellation-system/constellation-comms)
+* Repository: [constellation-channels](https://github.com/constellation-system/constellation-channels)
 * Status: Steady
 * Dependencies: `base`, `socks5`, `streams`, `auth`
+
+## Consensus-Common
+
+The `consensus-common` package provides a standard API for implementing new consensus protocols.  This is used by the consensus package to allow new protocols to easily be written and used in the larger system.
+
+* **Repository**: [constellation-consensus-common](https://github.com/constellation-system/constellation-consensus-common)
+* **Status**: Prototype
+* **Dependencies**: `common`, `streams`
