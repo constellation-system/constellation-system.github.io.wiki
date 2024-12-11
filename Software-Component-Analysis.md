@@ -75,6 +75,14 @@ The `standalone` package provides standard utilities for implementing Constellat
 * **Status**: In development
 * **Dependencies**: None
 
+## Auth
+
+The `auth` package provides the core functionality for determining whether specific actions are allowed by the security policy. This will likely be a central component of the peer and consensus components. Its goal is to provide a highly general framework for defining and enforcing policies. The current design paradigm is based around logical sequent calculus and proof monads.
+
+* Repository: [constellation-auth](https://github.com/constellation-system/constellation-auth)
+* Status: In design
+* Dependencies: `common`
+
 ## Streams
 
 The `streams` package provides an API inspired by the reactive streams concept for building applications that ultimately communicate via sockets. The streams API offers "push" and "pull" stream types, with push-streams supporting batching as a first-order design principle.  Streams present a steady communication abstraction at the level of "parties" or "groups", with the details of session establishment and maintenance, multiplexing, and selecting from multiple possible paths being hidden below the surface.
@@ -82,3 +90,11 @@ The `streams` package provides an API inspired by the reactive streams concept f
 * Repository: [constellation-streams](https://github.com/constellation-system/constellation-streams)
 * Status: Steady
 * Dependencies: `common`, `auth`
+
+## Channels
+
+The `channels` package provides the low-level sockets interface used for communications in all components.  Its primary abstraction is a "channel" which will attempt to manage a single socket and its associated sessions.  Two families are provided: "near channels" and "far channels".  Near channels represent TCP-style reliable streams.  Far channels represent UDP-style unreliable datagram protocols that nonetheless may have a notion of sessions.
+
+* Repository: [constellation-channels](https://github.com/constellation-system/constellation-comms)
+* Status: Steady
+* Dependencies: `base`, `socks5`, `streams`, `auth`
