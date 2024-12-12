@@ -9,10 +9,11 @@ The channels API provides an abstraction for handling low-level communication de
 
 The following features apply to both channels types, and are implemented for both.  The exact method of implementation may differ, however.
 
-##Configuration
+## Configuration
+
 Both types of channels are set up using configuration objects.  These are types that implement the Rust serde framework's Serialize and Deserialize traits, allowing them to be easily parsed from both text and binary data.  Additionally, they carry annotations designed to make the YAML format supported by the serde-yaml package's parser human-readable and directly usable as a configuration file format.  Thus, channel configurations can be represented as YAML and embedded in a larger configuration object.
 
-##NSS/DNS Resolution
+## NSS/DNS Resolution
 
 Name resolution in general does not guarantee a 1-to-1 mapping between names and resolved addresses.  Any name resolution request may return any number of addresses, with none being any more definitive than any other. This is especially true in mixed IPv6/IPv4 networks.  Many applications get this completely wrong, by simply taking the first resolved address and ignoring the others.  This can lead to failures, especially in the aforementioned mixed IPv6/IPv4 scenario.
 
