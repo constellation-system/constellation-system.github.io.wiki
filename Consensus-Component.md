@@ -94,3 +94,5 @@ The following is the roadmap for supporting large object communications:
 * In the near term, and for the initial release, large object communications will happen through adjacent peers.  Features requiring large object communications will be mutually-exclusive with an isolated deployment.
 * The long-term solution will be to use an epidemic multicast protocol between consensus components to implement large object communications.
 * The interim solution will be to simply use point-to-point near-link channels for large-object communications.  This will become an option for friendly network conditions once the epidemic multicast channels are implemented.
+
+This implementation strategy is discussed more on the [Large Object Channels](https://github.com/constellation-system/constellation-system.github.io/wiki/Large%E2%80%90Object-Channels) page.
