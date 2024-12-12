@@ -1,5 +1,7 @@
 **_Constellation is under active development and has not been subjected to rigorous security evaluation.  Any security properties described in this document represent design goals, and not strong security guarantees or claims._**
 
+**_This page describes design goals, concepts, and considerations for a component that does not yet exist._**
+
 Dissemination channels are a planned abstraction intended for the delivery of large objects over far-link channels.  They may have several different methods of implementation, depending on the underlying network and demands of the channel:
 
 * **Near Channels**: Near-link channels are directly usable as large-object channels, as they support byte stream semantics.  These are usable if the underlying network is friendly enough.
