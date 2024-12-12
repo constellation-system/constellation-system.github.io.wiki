@@ -196,3 +196,26 @@ The consensus pool operates as follows:
     * Signal the `CondVar` to wake up the sender thread.
 
 Future enhancement: this could in theory be done by a single thread, provided the `PullStream` interface allowed for timeouts on the pull function, and also provided an upcall to signal the `CondVar` when new messages are available.
+
+## Consensus Protocols
+
+The `ConsensusComponent` API should utilize traits to allow for new consensus protocols to be implemented and easily installed in place of the initial PBFT implementation.  In general this needs to do four core things:
+
+* Protocol Messages: The actual description of wire formats of the protocol messages (in something like ASN.1, with Packed Encoding Rules being the preferred format), Rust datatypes for them, and a `DatagramCodec` implementation.
+* Protocol State Machine: The core protocol state machine implementation, which should operate on the Rust datatypes for the protocol messages.  The core functionality is to take a message as input, update internal state, and then return any new protocol messages that need to be sent out to other parties.
+* Message Outbox: A structure capable of reasoning about the protocol, which will be used to reason about what messages need to be sent to what parties.  It needs to maintain Retry structures for each party, as well as a message state, capable of the following:
+    * Identifying when an outgoing message requests supersedes an existing one.
+    * Identifying when an incoming message from a party indicates that an outgoing message was received, or is superseded.
+* Inter-Round State: This will track a number of things:
+    * Current consensus pool members
+    * Current leader, if applicable
+    * Current pending requests, to be submitted for new rounds
+    * Other protocol-specific state
+
+Significant parts of the message outbox and inter-round state can be implemented in a generic fashion, leaving only the following needed for a protocol:
+
+* Reasoning about the semantics of messages, for the message outbox
+* A datatype for protocol-specific inter-round state
+* A datatype for consensus round results, capable of the following:
+* When the consensus pool members changed
+* How to update protocol-specific inter-round state
