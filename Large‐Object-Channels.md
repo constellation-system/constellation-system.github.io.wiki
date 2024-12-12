@@ -32,7 +32,7 @@ This roadmap also sets the stage perfectly for an epidemic multicast implementat
 
 The specific implementation strategy (assuming a comm-type service) looks like this:
 * The above implementation plan for large object channels is assumed to be completed.
-* Some number of "neighbors" are maintained, each of which has a `StreamSelector` associate with them.  Unlike with consensus, these are not then grouped up into a MulticastStream, as the traffic they send will be manifestly different.
+* Some number of "neighbors" are maintained, each of which has a `StreamSelector` associate with them.  Unlike with consensus, these are not then grouped up into a `MulticastStream`, as the traffic they send will be manifestly different.
 * A set of pending "push" messages is maintained, and sent to each neighbor according to the logic governing the epidemic protocol.
 The protocol also reports out complete objects that are reassembled back to the local message processor.
 
