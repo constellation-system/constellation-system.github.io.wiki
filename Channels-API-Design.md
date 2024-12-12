@@ -74,20 +74,20 @@ TCPAcceptor ..|> NearChannel
 TLSAcceptor ..|> NearChannel
 SOCKS5Acceptor ..|> NearChannel
 CompoundAcceptor ..|> NearChannel
-CompoundAcceptor ..o UnixAcceptor
-CompoundAcceptor ..o TCPAcceptor
-CompoundAcceptor ..o TLSAcceptor
-CompoundAcceptor ..o SOCKS5Acceptor
+CompoundAcceptor --o UnixAcceptor
+CompoundAcceptor --o TCPAcceptor
+CompoundAcceptor --o TLSAcceptor
+CompoundAcceptor --o SOCKS5Acceptor
 
 UnixConnector ..|> NearConnector
 TCPConnector ..|> NearConnector
 TLSConnector ..|> NearConnector
 SOCKS5Connector ..|> NearConnector
 CompoundConnector ..|> NearConnector
-CompoundConnector ..o UnixConnector
-CompoundConnector ..o TCPConnector
-CompoundConnector ..o TLSConnector
-CompoundConnector ..o SOCKS5Connector
+CompoundConnector --o UnixConnector
+CompoundConnector --o TCPConnector
+CompoundConnector --o TLSConnector
+CompoundConnector --o SOCKS5Connector
 ```
 
 ## Instances
@@ -134,6 +134,93 @@ The resulting stream objects will expose lost connections and other errors, and 
 # Far Channels
 
 Far channels are UDP-style unreliable datagram channels, intended for general communications in an environment where TCP-type protocols will not perform well, or where the realities of the underlying channel mandate it (e.g. steganographic channels).  Far-link channels should be used as the default for any communications between nodes separated by any appreciable distance.
+
+```mermaid
+classDiagram
+
+class FarChannel
+FarChannel: +acquire()
+FarChannel: +socket(param)
+
+class UnixFarChannel
+class UDPFarChannel
+class DTLSFarChannel
+class SOCKS5FarChannel
+class CompoundFarChannel
+
+class FarChannelRegistry {
+names
+}
+FarChannelRegistry: +acquire_all()
+FarChannelRegistry: +addrs(...)
+FarChannelRegistry: +id(name)
+FarChannelRegistry: +flow(..., channel, param, addr, verify_endpoint)
+
+class FarChannelBorrowedFlows
+FarChannelBorrowedFlows: +borrowed_flows()
+
+class BorrowedFlows
+BorrowedFlows: +listen()
+BorrowedFlows: +flow(party_addr, verify_endpoint)
+
+class Flows {
+local_addr
+}
+
+class SingleFlows
+class MultiFlows
+
+class FarChannelOwnedFlows
+FarChannelOwnedFlows: +owned_flows()
+
+class OwnedFlowsNegotiator
+
+class ThreadedFlows
+class Reporter
+class OwnedFlowsListener
+
+class Flow {
+local_addr
+peer_addr
+}
+
+FarChannelRegistry --o OwnedFlows
+FarChannelRegistry --o FarChannel
+
+UnixFarChannel ..|> FarChannel
+UDPFarChannel ..|> FarChannel
+DTLSFarChannel ..|> FarChannel
+SOCKS5FarChannel ..|> FarChannel
+CompoundFarChannel ..|> FarChannel
+CompoundFarChannel --o UnixFarChannel
+CompoundFarChannel --o UDPFarChannel
+CompoundFarChannel --o DTLSFarChannel
+CompoundFarChannel --o SOCKS5FarChannel
+
+FarChannelBorrowedFlows --|> FarChannel
+FarChannelOwnedFlows --|> FarChannel
+
+OwnedFlowsNegotiator -- FarChannelOwnedFlows
+
+BorrowedFlows -- FarChannelBorrowedFlows
+BorrowedFlows --|> Flows
+
+SingleFlows ..|> BorrowedFlows
+MultiFlows ..|> BorrowedFlows
+
+OwnedFlows --|> Flows
+OwnedFlows -- OwnedFlowsNegotiator
+OwnedFlows -- FarChannelOwnedFlows
+
+ThreadedFlows ..|> OwnedFlows
+
+Reporter --o OwnedFlows
+Reporter --o FarChannelRegistry
+Reporter -- OwnedFlowsListener
+
+Flow --* Flows
+
+```
 
 ## Instances
 
