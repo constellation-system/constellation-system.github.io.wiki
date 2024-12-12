@@ -54,7 +54,7 @@ Communications for the consensus protocols themselves must function under the wo
 
 * Far channels are the default mode of communication for the consensus protocol
 * Protocol messages must be kept small, the default being under the MTU for a typical ethernet packet (1500 bytes).  Note that specific protocols impose an additional overhead: IPv6 has a 36-byte header, UDP adds an additional 4-byte header, and DTLSv1.3 can add on the order of 100 bytes.  Therefore, protocol message should generally be soft-limited to 1024 bytes, with a hard limit of 1024 + 256 = 1380 bytes.
-* Due to the assumed unreliability of network channels, the XCIAP subprotocol (see [Streams API Design]()) was designed to manage selection from among multiple possible ways of reaching a party.  This should generally be used.
+* Due to the assumed unreliability of network channels, the XCIAP subprotocol (see [Streams API Design](https://github.com/constellation-system/constellation-system.github.io/wiki/Streams-API-Design)) was designed to manage selection from among multiple possible ways of reaching a party.  This should generally be used.
 * Due to the message size constraint, highly-dense encodings will be used, typically the ASN.1 Packed Encoding Rules (PER).  A usable Rust package does exist for generating encoding / decoding procedures.
 
 ### Future Considerations
