@@ -130,7 +130,7 @@ Challenges are implemented using fixed a fixed key-agreement protocol- that is, 
 Two concrete protocols are provided here for doing this, both of which assume the use of an elliptic curve system.  In both versions, there are three roles:
 * **Accessor**: Party to which access is granted for an encrypted data object, who has a public-private key pair (Ppub, Ppriv) that will be used to access it.
 * **Originator**: Creator of the encrypted data object protecting some plaintext T, who knows the public key Ppub to which they want to grant access.
-* * Challenger: Party responsible for mediating access to the encrypted data object, who may or may not actually possess said object themselves.  They also may or may not learn the identity of the accessor.
+* **Challenger**: Party responsible for mediating access to the encrypted data object, who may or may not actually possess said object themselves.  They also may or may not learn the identity of the accessor.
 
 #### Non-Covert Elliptic Curve Challenge
 
