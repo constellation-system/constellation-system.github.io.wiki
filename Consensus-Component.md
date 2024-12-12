@@ -146,7 +146,7 @@ _Open design issue_: The "ownership" of `FarChannelRegistry`, and its channels i
 
 Each consensus pool has a separate configuration specifying the following:
 
-* Operating parameters for a MulticastStream
+* Operating parameters for a `MulticastStream`
 * How the set of parties is to be managed.
     * At present, the only option is to specify a static set of parties, with the following configurations for each party:
         * One or more channels, each of which specifies one or more endpoints at which the party may be reached
