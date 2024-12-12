@@ -1,0 +1,27 @@
+**_Constellation is under active development and has not been subjected to rigorous security evaluation.  Any security properties described in this document represent design goals, and not strong security guarantees or claims._**
+
+The streams API provides a higher-level interface inspired by the reactive streams programming model, but with the details necessary to achieve good performance.  For the most part, this means that the API is designed around batching as a first-class abstraction, and single messages as a derived form, rather than the other way around.
+
+# Overview
+
+The reactive streams paradigm is a concept that emerged from functional programming as a way of hiding the inherent statefulness of user interfaces (particularly in the MVC approach).  Conceptually, the paradigm revolves around building streams which represent flows of data from sources (such as input boxes, buttons, and other user input components) to sinks (such as display components, or computations resulting in I/O effects).  Early approaches presented sources producing some type `T` as a new type, `Stream<T>` and permitted streams to be composed with pure functions to produce new streams having a different type.
+
+## Streams as a Communication Abstraction
+
+Constellation uses streams to represent a higher-level communication abstraction than channels.  Where channels abstract away the low-level details of setting up communication of byte streams or packets to a specific endpoint, streams are capable of representing communications with a specific counterparty, or group of counterparties (in the case of multicasting).  The key to this lies in the fact that reactive streams are composable, thus it is possible to implement stream combinators that can intelligently select from among several different ways of reaching a given counterparty.
+
+Moreover, for groups of counterparties, a stream combinator can be implemented that provides a synthetic multicasting capability.  With careful design, this can effectively make use of a mix of unicast and genuine multicast concrete channels to actually deliver the messages.  In summary, the reactive streams API provides a way to reunite several APIs emerging from the lower-level comms APIs.  The result is a steady-state object from which messages (parsed into complex types) can be read from and written to, at the level of counterparties or groups of counterparties, without the need to worry about the details of managing sessions, connections, endpoints, name resolution, or any of the issues that are dealt with by the lower-level APIs.
+
+With this abstraction in hand, streams can then be used to implement protocol engines.  For "one-off" type protocols, a simple finite-state machine (FSM) API is sufficient to implement the protocol.  For continuously-running protocols, a more complicated, custom implementation is needed, but ultimately the sending and receipt of protocol messages can be handled by streams in a very clean and simple manner.
+
+## Design and Performance Pathologies
+
+Reactive stream implementations are a potentially very useful abstraction for network protocol engines, though it is vital to foresee and account for the practical and performance issues that tend to emerge in reactive stream APIs.  A number of these arise from a misguided emphasis on "simplicity", and can be avoided with some foresight, and willingness to tolerate inelegant, but performant APIs.
+
+* **Push vs. Pull**: Reactive streams APIs must make a choice between a "push" model, where streams are driven by their source, or a "pull" model, where they are driven by the sink.  In truth, there is no clear winner, and regardless of the choice, a streams API will end up needing both.  This often leads to explicit timing-based polling loops (often called "ticks"), which are bad all-round.
+* **Single vs. Batching**: Naive designers will almost always build an API where streams are designed to send a single message at a time, and will eventually run into the need for batching down the road.  However, the nature of batching is that to do it well requires integration of batching-related considerations at every level of the API.  What often happens is that modifications will be made assuming batches can be treated as similar to arrays, but this breaks down and often ends up making performance worse by introducing the need to construct and deconstruct arrays several times.  The takeaway is that batching needs to be built in from the beginning, otherwise it will take a considerable effort to get it right later down the road.
+* **Zero-Copy**: The functional languages where reactive streams originate generally use garbage collection, or else hide the copying of objects.  This can lead to many implicit copies of message objects being made.  A high-performance stream API, on the other hand, needs to take care to avoid making copies of objects altogether, or to at least minimize that.  Fortunately, the Rust borrow system helps with this quite a bit.
+
+## Relationship to Channels API
+
+The streams API _logically speaking_ is a higher-level abstraction than the [channels API]().  However, the channels package depends on the streams package, not the other way around.  One significant consequence of this is that the streams API cannot use anything defined in the channels API.  This is a deliberate design choice, and is intended to prevent the streams API from incorporating any low-level details about communications or channels.
