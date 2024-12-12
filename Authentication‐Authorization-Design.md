@@ -155,6 +155,8 @@ The following challenge protocol uses an elliptic curve system, and does not con
     1. Obtains $ECDH(S_{priv}, P_{pub}) = ECDH(P_{priv}, S_{pub})$, decrypts $AEAD(ECDH(S_{priv}, P_{pub}), r)$
     1. Sends $r$ to answer challenge
 
+**_This protocol is meant as a proof-of-concept ONLY.  It has NOT been vetted by qualified cryptographers and should NOT be used for any implementation!!_**
+
 #### Covert Elliptic Curve Challenge
 
 **_The following protocol is meant as a proof-of-concept ONLY.  It has NOT been vetted by qualified cryptographers and should NOT be used for any implementation!!_**
@@ -179,3 +181,5 @@ The following modified protocol prevents the challenger from learning the exact 
     1. Computes $ECDH(S_{priv} = s, aP_{pub}) = saP_{pub} = sanG = nsaG = nsA_{pub} = ECDH(P_{priv}, sA_{pub})$
     1. Decrypts $AEAD(ECDH(S_{priv}, P_{pub}), r)$
     1. Sends $r$ to answer challenge
+
+**_This protocol is meant as a proof-of-concept ONLY.  It has NOT been vetted by qualified cryptographers and should NOT be used for any implementation!!_**
