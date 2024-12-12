@@ -134,3 +134,28 @@ Peers act as "brokers" for managing the state of a shared data/computational str
     * In future development, it may be possible to do speculative writes that attempt to avoid generating a consensus round altogether, only doing so as a fallback mechanism in the event of a conflict.
     * There is also a _considerable_ body of work on optimistic replication, operational transformation, etc that can be drawn upon for the purposes of conflict elision.
 * **Retroactive Visibility**: It may make sense to support some degree of retroactivity, meaning that specific versions of state elements are accessible, as opposed to just the present version.  A naive implementation of this is prohibitively expensive, however, so it is necessary to specify the degree of retroactivity for data elements that desire it.
+
+## Interfaces
+
+For initial implementation, it will be sufficient to design a trait based on the specific tasks that the peer will need to perform for a request at different points:
+
+* **Pre-Commit Authorization/Validation**: Check whether the requestor has the capability to do the request (authorization), and whether the request is valid at all (validation).  This should be based on the current policy and data schema (which are assumed to change infrequently).  If either check fails, the linearization point of the failure is considered to be when the request was received.
+When this is called, it is not necessarily known for sure what exact state the transaction will be executed against.
+    * If the request is sent to multiple peers, then it is possible that some peer may accept the request, but another may reject it in this manner.  In such a case, any single acceptance overrides all rejections.  This is because the request will continue on to execution and possible submission to the consensus pool.
+    * These authorization/validation functions are meant to be "coarse-grained" approximations of real authorization/validation, to filter out transactions that will never make it.  Execution will also do exact authorization and validation.
+* **Read-Only Execution**: Attempt to execute the transaction in "read-only" mode.
+    * This can have the following outcomes:
+         * _Success_: the transaction succeeded and possibly generated a result.
+         * _Fail_: the transaction failed, and possibly generated an error value.  This can include both "system" failures, as well as user-defined error types.
+         * _Needs Write_: the transaction tried to perform a write.
+* **Hash**: Generate a cryptographic hash for the transaction.  This is more nuanced that it might initially seem.
+    * Transactions should come in two flavors: original and derived
+         * Original transactions having the exact same parameters should have some additional metadata necessary to cause them to generate unique hashes.
+             * This is to ensure that two clients that want to do the same thing (e.g. "bump a counter and get a unique ID) both end up getting their transactions through.
+         * Derived transactions having the exact same parameters, and which are derived from the same transaction should generate identical hashes.
+             * This is to ensure that if processors connected to multiple peers generate the same transaction, that only one of them will get accepted by the consensus pool.
+         * This can probably be implemented with a "derived" field, that gets filled in with something like the hash of a local random number stream together with a client unique identifier of some kind.
+* **Post-Commit Authorization/Validation**: Check whether the requestor has the capability to do the request, and whether the request is valid when an exact state version is known.
+    * This is done when it is known that a request is definitely going to be executed on a specific state version.
+    * As with pre-commit, this is meant to be a coarse-grained approximation, and may give a green light to transactions that will in fact fail.
+* **Execution**: Execute the transaction in full write mode.
