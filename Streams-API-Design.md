@@ -79,3 +79,11 @@ The scoring method for scheduling works as follows:
 * The total score depends on whether the most recent result was a success or a failure.
 * If the last result was a failure, then the badness is multiplied by the retry factor, then subtracted from the goodness.
 * If the last result was a success, then the goodness is multiplied by the retry factor, then the badness is subtracted from this value.
+
+### Stream Multicaster
+
+The `StreamMulticaster` type provides the ability to "mirror" traffic on one of many parallel streams, each representing different counterparties.  It is designed specifically to handle the case where each counterparty has a separate StreamSelector, and uses a mix of shared multicast and private unicast channels, with some of the multicast channels shared amongst parties.  There are several key concerns that emerge from this use-case:
+
+* Scheduling decisions for each party are made independently of each other.  This is a deliberate, security-motivated decision.  The reason for this is that if any party is allowed to influence scheduling decisions for any other party, this introduces a potential denial-of-service attack vector.  Thus, while making independent scheduling decisions is sub-optimal with regard to performance, it is necessary for security's sake.
+* The implementation will ensure that for any given shared multicast stream reachable through a `StreamMulticaster`, only one batch will be created for any call to start_batch, and a given message will be added to every stream only once for a call to add.  This is done through the use of `StreamBatches` and `StreamFlags`.  This also achieves the aim of adding all parties to a given batch before any messages are added.
+* Aborting and retrying operations with this particular type leads to a nontrivial API, which has to preserve information about errors and retry results in order to do so.  The complication comes from the fact that there are multiple streams, some of which may fail or require a retry; thus, errors must preserve enough information to properly retry, or abort and clean up all batches.
