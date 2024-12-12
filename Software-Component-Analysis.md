@@ -100,6 +100,7 @@ The `channels` package provides the low-level sockets interface used for communi
 * **Repository**: [constellation-channels](https://github.com/constellation-system/constellation-channels)
 * **Status**: Steady
 * **Dependencies**: `base`, `socks5`, `streams`, `auth`
+* **Design Document**: [Channels API Design](https://github.com/constellation-system/constellation-system.github.io/wiki/Channels-API-Design)
 
 ## Consensus-Common
 
