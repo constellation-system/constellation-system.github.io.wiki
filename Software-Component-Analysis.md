@@ -91,6 +91,7 @@ The `streams` package provides an API inspired by the reactive streams concept f
 * **Repository**: [constellation-streams](https://github.com/constellation-system/constellation-streams)
 * **Status**: Steady
 * **Dependencies**: `common`, `auth`
+* **Design Document**: [Streams API Design](https://github.com/constellation-system/constellation-system.github.io/wiki/Streams-API-Design)
 
 ## Channels
 
