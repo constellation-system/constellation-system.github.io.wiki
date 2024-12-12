@@ -25,3 +25,56 @@ Reactive stream implementations are a potentially very useful abstraction for ne
 ## Relationship to Channels API
 
 The streams API _logically speaking_ is a higher-level abstraction than the [channels API]().  However, the channels package depends on the streams package, not the other way around.  One significant consequence of this is that the streams API cannot use anything defined in the channels API.  This is a deliberate design choice, and is intended to prevent the streams API from incorporating any low-level details about communications or channels.
+
+# Push Streams
+
+The push stream API is the more complicated of the two APIs, as it must directly incorporate batching into its design.  The API is separated into a trait hierarchy providing the basic operations, and a set of types that implement some or all of the traits, depending on their function.
+
+
+## Trait Hierarchy
+
+The trait hierarchy for the push stream API is designed around batching as the foundational abstraction, with sending of single messages as a derived form.  The base of the hierarchy provides the means to create, finish, and cancel batches.  The hierarchy has a logical split between shared and private streams following that, largely over the issue of whether receiving counterparties need to be specified for single messages.  The following as a summary of each trait in the hierarchy:
+* `PushStream`: The root trait in the hierarchy.  This trait provides functionality for creating, finishing, and canceling batches.  Adding of messages to batches is supported by the PushStreamAdd trait, which is separate only because of the additional type parameter for the message type.  Notably, batches are not atomic, and canceling an unfinished batch does not guarantee that none of the messages added to it will not be, or have not been sent.
+* `PushStreamAdd`: Provides functionality for adding messages to a batch.  Note that batching is not atomic, and it is an entirely valid implementation of batching semantics to simply send messages as soon as they are "added" to a batch (CodecStream does exactly this).  This trait is logically part of PushStream, and is only separate because of ambiguity issues arising from the fact that only add takes an argument of type T (the type of messages).
+* `PushStreamAddParties`: Provides functionality for adding recipient parties to a batch.  This should only be implemented by streams that represent shared multicast streams.  The semantics of batching is such that all parties should generally be added to a batch before any messages are added.  This trait does not extend `PushStreamAdd`, because doing so would introduce type ambiguities arising from the fact that none of its functions use the type T of messages.
+* `PushStreamSingle`: Provides functionality for sending a single message to a single counterparty.  This should only be implemented by private unicast streams, and should be implemented by all such streams.
+* `PushStreamSharedSingle`: Provides functionality for sending a single message to multiple counterparties.  This should only be implemented by shared multicast streams, and should be implemented by all such streams.
+
+Additionally, there are several "helper" traits that are used to abstract functionality of associated types in the main trait hierarchy:
+* `Channels`: Provides the means for obtaining streams from a collection of channels.  This is the main interface between the streams and channels API, and is implemented by FarChannelRegistry.
+* `Addrs`: Provides an abstraction for resolving names into concrete addresses.  This is another interface between the streams and channels APIs, and is implemented by the resolver types.
+* `StreamBatches`: Provides a way to deal with the case where multiple parties in a StreamMulticaster are part of the same shared multicast channel.  This trait is essentially a means to ensure that only one batch gets created per specific shared stream in such a case.
+* `StreamFlags`: Provides functionality for the same case as StreamBatches, but for adding messages to a batch, as opposed to creating batches.
+
+## Implementations
+
+Several key combinators are provided for the trait hierarchy.  Overall, these combinators revolve around implementing an abstract multicasting channel consisting of multiple counterparties, where each counterparty has its own collection of possible streams, which may consist of a mix of private unicast channels and shared true multicasting channels.  The following sections document each implementation.
+
+### Codec Stream
+
+The `CodecStream` type is a simple wrapper around a `Write` instance, using a `DatagramCodec` to encode and decode messages.  It does not actually do any batching, and sends messages as soon as they are added to any batch.  The batch ID type is just unit.
+
+### Shared/Private Stream
+
+The `SharedPrivateChannelStream` type is essentially a variant type, created by `SharedPrivateChannels`.  Its primary purpose is to allow both shared multicast and private unicast channels to be used by a parent stream combinator, most often `StreamSelector`.
+
+### Stream Selector
+
+The `StreamSelector` type provides the ability to maintain a set of streams that are taken from an underlying `Channels` implementation, with names resolved by an `Addrs` implementation, and then select from among them using a Scheduler implementation.  The exact scheduler scheme is specifically designed for an unreliable datagram protocol, and is designed to operate in conjunction with a wrapper protocol that will provide cross-channel identification and acknowledgements (see XCIAP section).
+
+Scheduling is done at the level of batches, and each batch will be sent in whole along one channel.
+
+`StreamSelector` is also responsible for refreshing the set of streams periodically, both from the `Channels` implementation, as well as from name resolution, and for assigning numerical IDs to each stream whenever there is a change.  Any change in the set of streams will produce a new epoch, which will be given its own numerical ID.  This in turn plays a role in how XCIAP functions.
+
+#### Scoring for Scheduling
+
+The scoring method for scheduling works as follows:
+* Each stream has three scores: "goodness", "badness", and "retry factor"
+* The "goodness" value starts at 1.0 , and exponentially decays towards 1.0 over any length of time.
+* At each success, the success score is multiplied by a success weight divided by the number of retries prior to the success.
+* The "badness" value starts at 0.0, and exponentially decays towards 0.0 over any length of time.
+* At each failure, 1.0 is added to the "badness" value, and then it is multiplied by a failure weight.
+* The "retry factor" is computed as a logistic function based on the number of retries
+* The total score depends on whether the most recent result was a success or a failure.
+* If the last result was a failure, then the badness is multiplied by the retry factor, then subtracted from the goodness.
+* If the last result was a success, then the goodness is multiplied by the retry factor, then the badness is subtracted from this value.
