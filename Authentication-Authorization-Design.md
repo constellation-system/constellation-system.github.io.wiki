@@ -97,3 +97,85 @@ A decentralized distributed system involves a slightly different set of basic ca
 * Write Access: Write access in a decentralized distributed system inherently involves another party, as purely local modification of data has no meaning in such a system.  The only meaningful notion of a "write" involve eliciting some modification of data by at least one other party.  Thus, write access inherently involves assent-based authorization.
 * Custody: A consequence of the eidetic access assumption is that maintaining custody of a data object- even one that is encrypted -is an action that needs to be mediated by capabilities.  This cannot be perfectly enforced, as under the eidetic access assumption, there is no way to force a party to forget any piece of data.  However, the initial access to encrypted data objects can be controlled.  Furthermore, with careful design of cryptographic protocols, custody of an object need not imply the ability to decrypt it, and neither does ability to issue decryption challenges imply possession of the encrypted objects.
 
+## Access-Control Primitives
+
+Access control primitives in the decentralized access-control model utilize cryptography to mediate access to both data objects as well as additional keys.  These keys can either represent access capabilities themselves, or can serve as intermediate keys in a larger access-control structure.  The following subsections describe the basic cryptographic primitives in the decentralized access control scheme.
+
+### Fine-Grain Encrypted Data Structures
+
+Read access requiring a single capability can be implemented using standard AEAD (Authenticated Encryption with Additional Data), where the decryption/authentication key serves as the capability.  Going beyond this, it is possible to implement complex policies using layered encryption, encryption of intermediate keys, and secret-sharing:
+
+* A layered encryption scheme, where $k$ rounds of encryption with distinct keys provides a simple way to implement the equivalent of an "and" policy, where all of the $k$ capabilities are needed for read access.
+    * Generally speaking, the innermost layer must be AEAD, but the rest of the layers do not need to be.
+* There is no method for effectively implementing a "not" expression; thus, logical read access policies for objects protected by this mechanism cannot include "not" expressions (this is also an example of why key-origination methods cannot produce negative results)
+* A structure consisting $k$ copies of a data object (or intermediate key) each encrypted with a different key provides a simple way to implement the equivalent of an "or" policy, where any of the $k$ capabilities are needed for read access.
+* Complex logical statements can be implemented using the above techniques to encrypt intermediate keys, which are then used to decrypt subsequent encrypted objects, until the goal is reached.
+* Secret-sharing schemes provide an alternate way to implement the above policies.
+* There is no method for effectively implementing a "not" expression; thus, logical read access policies for objects protected by this mechanism cannot include "not" expressions (this is also an example of why key-origination methods cannot produce negative results)
+
+Version management can be implemented using the above mechanisms to require an additional version capability (key) which can be rotated.  Honest parties should not retain version keys and should not distribute them.  Thus, when the version is rotated, any existing encrypted data structures for which an Adversary does not already possess all the keys to access will become inaccessible.
+
+### Seals
+
+Seals are a collection of one or more public-key signatures for some data object.  This can be attached, or not.  Seals provide both an attestation, and a means to implement write access in a decentralized distributed system.  A write-access policy can specify a complex logical expression that will be used to ascertain whether a set of signatures is sufficient for access.  However, it is not effective to include "not" statements in this policy, as an Adversary can simply leave out any signatures that would result in access being denied.  Thus, as with read access, write access policies for seals should never include "not"-statements.
+
+### Challenges
+
+In a decentralized access control system, it is necessary to prevent an Adversary from obtaining a large collection of encrypted data objects they cannot currently access, in the hopes of later gaining keys and accessing the objects (a hoarding attack).  Furthermore, in the versioning system described above, it is necessary to ensure that a given agent can actually decrypt an object before granting them the versioning key.  The method for achieving this is to issue challenges that can only be effectively answered by parties capable of decrypting an object.
+
+Challenges are implemented using fixed a fixed key-agreement protocol- that is, a key agreement that can only ever be completed by a single party.  This is done by generating an ephemeral public-private keypair, using the private key together with the desired accessor's public key to generate a shared secret, discarding the ephemeral private key, then affixing the public key to the encrypted data object.  Beyond this, the public key can also be used to generate a separate challenge object, which can then be used to issue challenges.
+
+**_The following protocols are meant as a proof-of-concept ONLY.  They have NOT been vetted by qualified cryptographers and should NOT be used for any implementation!!_**
+
+Two concrete protocols are provided here for doing this, both of which assume the use of an elliptic curve system.  In both versions, there are three roles:
+* **Accessor**: Party to which access is granted for an encrypted data object, who has a public-private key pair (Ppub, Ppriv) that will be used to access it.
+* **Originator**: Creator of the encrypted data object protecting some plaintext T, who knows the public key Ppub to which they want to grant access.
+* * Challenger: Party responsible for mediating access to the encrypted data object, who may or may not actually possess said object themselves.  They also may or may not learn the identity of the accessor.
+
+#### Non-Covert Elliptic Curve Challenge
+
+**_The following protocol is meant as a proof-of-concept ONLY.  It has NOT been vetted by qualified cryptographers and should NOT be used for any implementation!!_**
+
+The following challenge protocol uses an elliptic curve system, and does not conceal the identity of the accessor from the challenger:
+
+1. Origination:
+    1. Originator learns $P_{pub}$
+    1. Originator generates a new public-private keypair $(Q_{priv} = m, Q_{pub} = mG)$
+    1. Encrypts plaintext $T$ as $AEAD(ECDH(Q_{priv}, P_{pub}), T)$
+    1. Publishes encrypted data object $Q, AEAD(ECDH(m, P_{pub}), T)$
+    1. Publishes challenge object $P_{pub}$
+1. Challenge:
+    1. Obtains challenge object $P_{pub}$
+    1. For each challenge, challenger generates new public-private keypair $(S_{priv} = s, S_{pub} = sG)$, and random value $r$
+    1. Send challenge $S_pub, AEAD(ECDH(S_{priv}, P_{pub}), r)$
+    1. Accessor must respond with $r$ to answer challenge
+1. Accessor:
+    1. Accessor knows $(P_{priv} = n, P_{pub} = nG)$ prior to start of protocol
+    1. Receives $S_{pub}, AEAD(ECDH(S_{priv}, P_{pub}), r)$
+    1. Obtains $ECDH(S_{priv}, P_{pub}) = ECDH(P_{priv}, S_{pub})$, decrypts $AEAD(ECDH(S_{priv}, P_{pub}), r)$
+    1. Sends $r$ to answer challenge
+
+#### Covert Elliptic Curve Challenge
+
+**_The following protocol is meant as a proof-of-concept ONLY.  It has NOT been vetted by qualified cryptographers and should NOT be used for any implementation!!_**
+
+The following modified protocol prevents the challenger from learning the exact public-private keypair used to answer the challenge:
+
+1. Origination:
+    1. Originator learns $P_{pub}$
+    1. Originator generates new public-private keypairs $(Q_{priv} = m, Q_{pub} = mG), (A_{priv} = a, A_{pub} = aG)$
+    1. Encrypts plaintext $T$ as $AEAD(ECDH(Q_{priv}, P_{pub}), T)$
+    1. Publishes encrypted data object $Q, AEAD(ECDH(Q_{priv}, P_{pub}), T)$
+    1. Publishes challenge object $(aP_{pub}, A_{pub})$
+1. Challenge:
+    1. Obtains challenge object $(aP_{pub}, A_{pub})$
+    1. For each challenge, challenger generates new public-private keypair $(S_{priv} = s, S_{pub} = sG)$, and random value $r$
+    1. Computes $sA_{pub}$
+    1. Send challenge $sA_{pub}, AEAD(ECDH(S_{priv}, aP_{pub}), r)$
+    1. Accessor must respond with $r$ to answer challenge
+1. Accessor:
+    1. Accessor knows $(P_{priv} = n, P_{pub} = nG)$ prior to start of protocol
+    1. Receives $sA_{pub}, AEAD(ECDH(S_{priv}, aP_{pub}), r)$
+    1. Computes $ECDH(S_{priv} = s, aP_{pub}) = saP_{pub} = sanG = nsaG = nsA_{pub} = ECDH(P_{priv}, sA_{pub})$
+    1. Decrypts $AEAD(ECDH(S_{priv}, P_{pub}), r)$
+    1. Sends $r$ to answer challenge
