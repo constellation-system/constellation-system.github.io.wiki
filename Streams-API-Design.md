@@ -87,3 +87,32 @@ The `StreamMulticaster` type provides the ability to "mirror" traffic on one of 
 * Scheduling decisions for each party are made independently of each other.  This is a deliberate, security-motivated decision.  The reason for this is that if any party is allowed to influence scheduling decisions for any other party, this introduces a potential denial-of-service attack vector.  Thus, while making independent scheduling decisions is sub-optimal with regard to performance, it is necessary for security's sake.
 * The implementation will ensure that for any given shared multicast stream reachable through a `StreamMulticaster`, only one batch will be created for any call to start_batch, and a given message will be added to every stream only once for a call to add.  This is done through the use of `StreamBatches` and `StreamFlags`.  This also achieves the aim of adding all parties to a given batch before any messages are added.
 * Aborting and retrying operations with this particular type leads to a nontrivial API, which has to preserve information about errors and retry results in order to do so.  The complication comes from the fact that there are multiple streams, some of which may fail or require a retry; thus, errors must preserve enough information to properly retry, or abort and clean up all batches.
+
+# Pull Streams
+
+The pull streams API is considerably simpler than the push streams API.  Its functionality consists mainly of listening for new streams and connecting them into a single incoming stream.  The only stream combinators it can be thought of as "owning" deal with the conversion between push and pull streams.
+
+In general, the pull stream interface should resemble `Read`.
+
+## Design Considerations
+
+The primary design consideration of the pull streams API deals with how incoming streams should be combined into incoming flows.  The naive approach is to simply merge all incoming streams into a single inbound message stream.  This happens to be one of the few instances where the naive approach is in fact the correct one (mostly), as this ends up throwing away information that should not actually be used.
+An attempt at a more sophisticated approach might try to keep incoming streams separate by party, or to preserve sender addresses.  There are a few reasons why this is wrong:
+* In general no recipient should ever trust a sender address by itself, as they can be spoofed.  The sole exception to this rule is Unix socket credentials, which are guaranteed by the host OS.  The only secure way to establish any kind of identity from a network protocols is with secure sessions, such as TLS/DTLS or GSSAPI, which also include integrity guarantees.
+* Some protocols may involve forwarding messages for other parties, which will break any system that associates a message with a particular party.
+    * Such an association also does not work at all with multicast channels, where incoming messages may be from any party in the group.
+
+However, some degree of bookkeeping is necessary for the purposes of scheduling, as with StreamSelector.  While an incoming message on a stream does not indicate any particular identity by itself, it does indicate that the underlying channel is functioning, and this should trigger a success to be logged for that stream.  More broadly, providing the ability to process envelope protocols such as XCIAP and report successes on channels represents the second most significant design consideration of this API.
+
+# XCIAP
+
+Cross-channel identification and acknowledgement protocol (XCIAP) is a wrapper protocol that is designed to handle the issue of acknowledging receipt of messages by a counterparty inline with other protocol activity, meaning that it will be added on as a header to other messages, in order to provide acknowledgements of past receipt of messages.  It can be used in a standalone fashion to send acknowledgements; however, such a use is less than ideal, as it will increase total message volume.
+
+## Design Considerations
+
+The design of XCIAP must consider the following :
+* Each party may have several different logical streams by which it can reach a given counterparty.
+    * These streams may change over time.
+* A counterparty may acknowledge messages over a different stream than the one on which they were received.
+* Acknowledgements themselves may be lost.
+* Some channels may implement batching by sending messages one-by-one.  This should be handle so as to avoid giving unfair weight to such channels over truly batching channels.
