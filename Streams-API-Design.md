@@ -30,6 +30,7 @@ The streams API _logically speaking_ is a higher-level abstraction than the [cha
 
 The push stream API is the more complicated of the two APIs, as it must directly incorporate batching into its design.  The API is separated into a trait hierarchy providing the basic operations, and a set of types that implement some or all of the traits, depending on their function.
 
+TODO: bring over class diagram here
 
 ## Trait Hierarchy
 
