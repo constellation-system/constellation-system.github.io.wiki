@@ -79,26 +79,26 @@ The `standalone` package provides standard utilities for implementing Constellat
 
 The `auth` package provides the core functionality for determining whether specific actions are allowed by the security policy. This will likely be a central component of the peer and consensus components. Its goal is to provide a highly general framework for defining and enforcing policies. The current design paradigm is based around logical sequent calculus and proof monads.
 
-* Repository: [constellation-auth](https://github.com/constellation-system/constellation-auth)
-* Status: In design
-* Dependencies: `common`
-* Design Document: [Authentication/Authorization Design](https://github.com/constellation-system/constellation-system.github.io/wiki/Authentication-Authorization-Design)
+* **Repository**: [constellation-auth](https://github.com/constellation-system/constellation-auth)
+* **Status**: In design
+* **Dependencies**: `common`
+* **Design Document**: [Authentication/Authorization Design](https://github.com/constellation-system/constellation-system.github.io/wiki/Authentication-Authorization-Design)
 
 ## Streams
 
 The `streams` package provides an API inspired by the reactive streams concept for building applications that ultimately communicate via sockets. The streams API offers "push" and "pull" stream types, with push-streams supporting batching as a first-order design principle.  Streams present a steady communication abstraction at the level of "parties" or "groups", with the details of session establishment and maintenance, multiplexing, and selecting from multiple possible paths being hidden below the surface.
 
-* Repository: [constellation-streams](https://github.com/constellation-system/constellation-streams)
-* Status: Steady
-* Dependencies: `common`, `auth`
+* **Repository**: [constellation-streams](https://github.com/constellation-system/constellation-streams)
+* **Status**: Steady
+* **Dependencies**: `common`, `auth`
 
 ## Channels
 
 The `channels` package provides the low-level sockets interface used for communications in all components.  Its primary abstraction is a "channel" which will attempt to manage a single socket and its associated sessions.  Two families are provided: "near channels" and "far channels".  Near channels represent TCP-style reliable streams.  Far channels represent UDP-style unreliable datagram protocols that nonetheless may have a notion of sessions.
 
-* Repository: [constellation-channels](https://github.com/constellation-system/constellation-channels)
-* Status: Steady
-* Dependencies: `base`, `socks5`, `streams`, `auth`
+* **Repository**: [constellation-channels](https://github.com/constellation-system/constellation-channels)
+* **Status**: Steady
+* **Dependencies**: `base`, `socks5`, `streams`, `auth`
 
 ## Consensus-Common
 
@@ -112,9 +112,9 @@ The `consensus-common` package provides a standard API for implementing new cons
 
 The PBFT package is an implementation of the Castro-Liskov PBFT protocol, within the framework of `consensus-common`.
 
-* Repository: [constellation-pbft](https://github.com/constellation-system/constellation-pbft)
-* Status: Steady
-* Dependencies: `consensus-common`
+* **Repository**: [constellation-pbft](https://github.com/constellation-system/constellation-pbft)
+* **Status**: Steady
+* **Dependencies**: `consensus-common`
 
 ## Consensus
 
@@ -123,3 +123,4 @@ The `consensus` package provides the consensus component as an embeddable compon
 * **Repository**: [constellation-consensus](https://github.com/constellation-system/constellation-consensus)
 * **Status**: Prototype
 * **Dependencies**: `common`, `streams`, `auth`, `channels`, `consensus-common`, `standalone`
+* **Design Document**: [Consensus Component](https://github.com/constellation-system/constellation-system.github.io/wiki/Consensus-Component)
