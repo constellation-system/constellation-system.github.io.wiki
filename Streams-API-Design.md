@@ -24,7 +24,7 @@ Reactive stream implementations are a potentially very useful abstraction for ne
 
 ## Relationship to Channels API
 
-The streams API _logically speaking_ is a higher-level abstraction than the [channels API]().  However, the channels package depends on the streams package, not the other way around.  One significant consequence of this is that the streams API cannot use anything defined in the channels API.  This is a deliberate design choice, and is intended to prevent the streams API from incorporating any low-level details about communications or channels.
+The streams API _logically speaking_ is a higher-level abstraction than the [channels API](https://github.com/constellation-system/constellation-system.github.io/wiki/Channels-API-Design).  However, the channels package depends on the streams package, not the other way around.  One significant consequence of this is that the streams API cannot use anything defined in the channels API.  This is a deliberate design choice, and is intended to prevent the streams API from incorporating any low-level details about communications or channels.
 
 # Push Streams
 
