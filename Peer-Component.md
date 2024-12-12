@@ -51,3 +51,39 @@ In general, any shared data structure can be converted into a read-only converge
 Convergent datastore are notably easier to manage in a distributed setting:
 * They do not suffer from cache coherence issues, staleness, and a host of other problems
 * Epidemic protocols are able to effectively synchronize them among agents in a manner that is both time- and traffic-efficient
+
+## Consensus Components
+
+Communications with consensus components subdivide into five categories:
+* Sending consensus requests
+* Receiving consensus results
+* Providing proof of authorization for a transaction request
+* Obtaining proof of consensus
+* Providing configuration updates
+
+### Consensus Seals
+
+A consensus seal is a structure consisting of a round ID, a hash of the batch that won the round, and a collection of detached signatures from enough consensus parties sufficient to form a quorum (exact number depends on the consensus protocol and pool configuration).  Each consensus party in a pool should generate a signature for each round, if consensus seals are needed.  Given the constraints on consensus parties' communications, it is necessary to send only the signature, as the smallest post-quantum signature scheme offering 256-bit equivalent security is 1280 bytes in size.  As this barely fits in a UDP MTU, it will be necessary to send them one-at-a-time.
+
+This method can be achieved over far channels, though it introduces greater overhead and potentially slows the rate of consensus round completion:
+* In most protocols, this can be implemented as an additional "phase" beyond the complete phase, which will have the effect of distributing signatures to each other consensus party, meaning that a quorum's worth of signatures can be retrieved from any consensus party.
+* In some protocols, it may be possible to weave this directly into the protocol without adding another phase.
+Communication of signatures back to peers can be implemented as a set of independent message with a group acknowledgement.
+* If large object communications are available, that mechanism also provides an implementation option for consensus seals.
+
+### Request Authorization
+
+Request authorization is essentially a dual to the consensus seal feature, where some number of signatures by peers are required for some or all consensus requests prior to permitting them to be submitted to the pool.  This is somewhat simpler to implement, since a signature can be communicated inline with a particular request hash.  However, if multiple signatures are required to authorize the transaction, the mechanism is more complicated.  Still, this can be implemented over far channels:
+
+* At the low level, a method of sending independent signatures, each in their own packet, together with a request mechanism should be sufficient.
+* Some variation on this protocol will be necessary to implement CHAP-type protocols in the logical policy language framework anyway.
+* For any scheme involving a quorum of peers, this will potentially require a very large number of signatures.
+Large object communications can be used to implement this requirement, if available.
+
+### Configuration Updates
+
+Configuration updates are an example of a kind of transaction where the consensus parties cannot decide solely on hashes, as the configuration changes go into effect for the next round after the pool ratifies the changes.  Thus, the no party must vote to commit a configuration change unless they possess the entire change, and have determined that it is valid and authorized.  As configuration changes are potentially large, they will almost certainly not fit into a UDP MTU.  This category of communications requires a large object communication mechanism to be implemented.  However, it is also not required for static pools.
+
+## Clients and Services
+
+Both clients and processors can communicate with peers using near-links.  Processors in particular are assumed to be local, and therefore should use near-links, likely over Unix sockets if possible.  Clients potentially have a rationale for using far-link communications, as they may be isolated from the network.  This presents a challenge, in that client-to-peer communications necessitate large object communications, but may also need to happen over a hostile network environment.  For this mode of operation, a resilient large-object communication mechanism will be necessary.
