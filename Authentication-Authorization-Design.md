@@ -76,3 +76,24 @@ The policy engine is ultimately a kind of proof-checker.  In the case of a decid
 Execution in the proof monad is branching: applying a rule to the current goal produces multiple new branching executions, both of which must be successfully completed in order to complete the proof.  Applying a fact to discharge a goal immediately causes the current branch to succeed.  Rules may also introduce facts and assumptions into the new proof monad states for the branches they create.  Proof monad execution is started with a single goal, after which execution begins.
 
 If inferences themselves are restricted to monotone logical operators and the logic is kept decidable (as suggested above), then an automated search procedure is relatively easy to implement.  The search procedure simply checks all available rules against the current goal, finding the only ones that can be applied, and then selects based on an order of preference.  This order can be supplied by a user, or it could be determined automatically.  For a decidable logic, it could be an arbitrary order (though in practice we would generally like to avoid things like CHAP protocols, database searches, and the like unless necessary).
+
+# Decentralized Access Control
+
+Decentralized access control must make use of cryptographic means to enforce access control decisions.  It depends strongly on the key-origination/assent taxonomy.  Access-control policies in this regime also depend on the logical policy languages described in the policy engine section, but they translate into encrypted data structures.  Generally speaking, possession of a capability in decentralized access control is equivalent to the ability to obtain a specific cryptographic key, or other material.  This imposes certain limitations on the security model, as well as additional security concerns.
+
+## Design Considerations
+
+Because decentralized access control cannot rely on trusted arbiters to mediate access and must instead rely on cryptography, several key constraints and design considerations emerge:
+
+* **Eidetic Access**: The principle of eidetic access means that any party is assumed to have perfect memory of all data to which they ever have access.  Put another way, no party can be forced to "forget" anything.  This includes decrypted data, encrypted data objects, keys, and other cryptographic material.  This in turn forces additional design considerations.
+* **Privileged Custody**: One consequence of the principle of eidetic access is that custody of encrypted data objects itself becomes a privilege that must be controlled through access control.  If a malicious party is allowed to accumulate a large store of encrypted data objects, they may be able to acquire keys and use them to gain access to sensitive information they would not otherwise be able to compromise.  Such an attack will be called a hoarding attack.
+* **Access Versioning**: Access versioning is an important method for preventing hoarding attacks.  While no party can be forced to forget data, if protocols cause access keys to be versioned and honest parties to discard stale versions, it becomes much harder for an Adversary to conduct a hoarding attack.
+
+### Capability Classes
+
+A decentralized distributed system involves a slightly different set of basic capability classes, beyond the basic "read/write" model.  It also introduces critical differences between read and write access.
+
+* Read Access: Read access in a decentralized distributed system can reduce to the question of "can a party decrypt this?"  In the completely offline case, this is the only means of enforcing access control.  However, with the eidetic access principle in play, it is also desirable to be able to verify that a party can decrypt an object prior to actually providing it to them, in order to prevent hoarding attacks.  This is done by way of decryption challenges.
+* Write Access: Write access in a decentralized distributed system inherently involves another party, as purely local modification of data has no meaning in such a system.  The only meaningful notion of a "write" involve eliciting some modification of data by at least one other party.  Thus, write access inherently involves assent-based authorization.
+* Custody: A consequence of the eidetic access assumption is that maintaining custody of a data object- even one that is encrypted -is an action that needs to be mediated by capabilities.  This cannot be perfectly enforced, as under the eidetic access assumption, there is no way to force a party to forget any piece of data.  However, the initial access to encrypted data objects can be controlled.  Furthermore, with careful design of cryptographic protocols, custody of an object need not imply the ability to decrypt it, and neither does ability to issue decryption challenges imply possession of the encrypted objects.
+
