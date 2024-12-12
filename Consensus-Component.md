@@ -96,3 +96,103 @@ The following is the roadmap for supporting large object communications:
 * The interim solution will be to simply use point-to-point near-link channels for large-object communications.  This will become an option for friendly network conditions once the epidemic multicast channels are implemented.
 
 This implementation strategy is discussed more on the [Large Object Channels](https://github.com/constellation-system/constellation-system.github.io/wiki/Large%E2%80%90Object-Channels) page.
+
+# Design
+
+The design of the consensus component is shaped by the following goals:
+
+* Satisfy all functional requirements and deployment scenarios
+* Permit the consensus component to be customized to the greatest degree and embedded in another application
+* Permit new consensus protocols to be implemented as easily as possible
+
+## Packages
+
+In order to achieve the goal of easy embedding into another application and implementation of new consensus protocols, the consensus component is split up into several packages:
+
+* `consensus-common`: The traits and abstraction layer for implementing a consensus protocol.  It is intended to serve as the implementation target for new protocol engines.  This abstraction layer completely hides all details of communications; protocol implementations only need to worry about abstract "parties", implementing the state machine, and providing a codec for the protocol messages.
+* `consensus`: The implementation of an embeddable consensus component.  This package also supports the "standalone" option, which will cause it to build a standalone executable.
+* `pbft`: An implementation of the Castro-Liskov protocol, as a first consensus protocol and an example.
+
+## Component
+
+The `ConsensusComponent` type is the core object, which represents an embeddable consensus component.  Its external API is incredibly simple:
+
+* It is created from a configuration object, which describes all aspects of the resulting consensus pools and desired operation.
+* It is then started with the start function, which consumes it, producing a `ConsensusCleanup` object.  This will result is multiple threads being spawned.
+* Calling the cleanup function on the `ConsensusCleanup` object will then block execution on the calling thread until the component has shut down, and all threads have been joined.
+
+`ConsensusComponent` has a large number of type parameters, and a complex set of type constraints, with the goal of allowing maximum flexibility in exactly how it is instantiated.  In the standalone implementation, `CompoundFarChannel` and `ThreadedFlows`, together with their auxiliary types are used.
+
+### Context
+
+`ConsensusComponent` takes a "context" reference, which allows it to use some common data structures with a broader application.  The two shared data structures are an `NSNameCaches` instance, and a `FarChannelRegistry` instance.  In the standalone executable, these objects are created as part of the startup procedure, and then used exclusively by `ConsensusComponent`.  The following is the rationale for these two objects being in the context:
+
+* `NSNameCaches` is specifically designed to allow a single set of name resolution caches to be shared across the entire program, avoiding redundant resolutions.
+* `FarChannelRegistry` is designed to avoid redundant binding of sockets to the same addresses.  Unlike NSNameCaches, this would cause an unrecoverable error.
+
+### Consensus Pools
+
+`ConsensusComponent` is ultimately a collection of consensus pools that operate independent of one another, save use of the same context object.
+
+_Open design issue_: The "ownership" of `FarChannelRegistry`, and its channels is still unresolved.  This leads to some important issues:
+
+* If any channel is shared between consensus pools, or between one consensus pool and some external service, then there will need to be some sort of protocol-level multiplexing to figure out where to send incoming messages, and to wrap outgoing messages appropriately
+    * This is an issue that will probably emerge to a greater degree when epidemic multicast channels are a thing
+* One option would be to have each consensus pool have its own `FarChannelRegistry`
+    * This defeats the whole purpose of `FarChannelRegistry`
+* Probably the best option is to enforce a one-channel-one-use policy for now, and later add a multiplex/demultiplex configuration option
+
+#### Configuration
+
+Each consensus pool has a separate configuration specifying the following:
+
+* Operating parameters for a MulticastStream
+* How the set of parties is to be managed.
+    * At present, the only option is to specify a static set of parties, with the following configurations for each party:
+        * One or more channels, each of which specifies one or more endpoints at which the party may be reached
+        * (Optional) retry configuration for sending messages to this party
+    * A dynamic party configuration will ultimately specify how to obtain the following:
+        * How to obtain the configuration information for parties:
+            * Directly from one or more peers
+            * Through a large object communication mechanism
+    * The authorization policy for when the party configuration is allowed to change
+    * Rules for automatically kicking / reinstating parties
+* Authentication policies for consensus parties
+* Authorization policies for submitting requests
+* One or more near-link channels through which peers can connect
+
+#### Runtime Components
+
+Each consensus pool consists of the following:
+
+* A protocol implementation providing the following
+    * A core protocol state machine
+    * A "message outbox" for managing message retransmissions
+    * A `DatagramCodec` instance for encoding protocol messages
+    * A inter-round state object
+* A "sender" thread, which maintains the following:
+    * A reference to the message outbox
+    * A `MulticastStream`, having one `StreamSelector` for each party, which in turn chooses from among all the possible endpoints and channels for reaching each party
+    * A `Condvar` for waiting for updates to the message outbox
+* A "poll" thread- which does not busy-poll -for receiving incoming protocol messages, which maintains the following:
+    * Possession of the protocol state-machine
+    * Possession of the inter-round state object
+    * A reference to the message outbox
+    * The same `Condvar` used by the "sender" thread, used here to signal the sender thread for changes to the message outbox
+    * A `PullStream`, representing the aggregated incoming streams from all parties.
+
+#### Runtime Operation
+
+The consensus pool operates as follows:
+* The "sender" thread continuously loops, samples its message outbox, and uses its `MulticastStream` to send any messages
+    * The message outbox is expected to maintain retransmission data, including `Retry` objects for all parties.  It is also expected to harvest information about incoming messages to determine which pending outgoing messages have been received or superseded.  Thus, it should know at all times what needs to be sent, and how frequently.
+    * The sender thread samples this, collects all messages that need to be sent, and then generates an outgoing message using the `MulticastStream`'s `PushStreamSharedSingle` interface.
+    * Batching isn't needed for ordinary terrestrial operations.  However, in very high latency operations, it might make sense to combine multiple consensus pools' requests into a batch.
+    * The sender thread will learn from the message outbox the next time that a message will need to be sent.  It will wait on its Condvar until this time arrives.
+* The "poll" thread continuously waits on incoming messages, doing the following when one arrives:
+    * Pass the message to the message outbox, to figure out if any of its pending messages have been acknowledged or superseded.
+    * Pass the message into the protocol state machine to update its state
+    * Take the outgoing messages generated by the protocol state machine, and pass them into the message outbox to be added to the outgoing messages.
+    * Signal the `CondVar` to wake up the sender thread.
+
+Future enhancement: this could in theory be done by a single thread, provided the `PullStream` interface allowed for timeouts on the pull function, and also provided an upcall to signal the `CondVar` when new messages are available.
