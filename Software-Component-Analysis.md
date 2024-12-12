@@ -82,6 +82,7 @@ The `auth` package provides the core functionality for determining whether speci
 * Repository: [constellation-auth](https://github.com/constellation-system/constellation-auth)
 * Status: In design
 * Dependencies: `common`
+* Design Document: [Authentication/Authorization Design](https://github.com/constellation-system/constellation-system.github.io/wiki/Authentication-Authorization-Design)
 
 ## Streams
 
