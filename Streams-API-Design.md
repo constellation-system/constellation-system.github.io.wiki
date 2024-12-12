@@ -30,7 +30,86 @@ The streams API _logically speaking_ is a higher-level abstraction than the [cha
 
 The push stream API is the more complicated of the two APIs, as it must directly incorporate batching into its design.  The API is separated into a trait hierarchy providing the basic operations, and a set of types that implement some or all of the traits, depending on their function.
 
-TODO: bring over class diagram here
+```mermaid
+classDiagram
+
+class Addrs
+Addrs: +refresh()
+
+class Channels
+Channels: +params(...)
+Channels: +stream(channel, param, party_addr, endpoint)
+
+class StreamSelector
+class StreamMulticaster
+class SharedPrivateChannelStream
+class CodecStream
+
+class StreamBatches
+StreamBatches: +batch(stream)
+StreamBatches: +add_batch(stream, batch)
+
+class StreamFlags
+StreamFlags: set(stream)
+StreamFlags: is_set(stream)
+
+class SharedPrivateChannels
+
+class PushStream
+PushStream: +start_batch(...)
+PushStream: +finish_batch(..., batch)
+PushStream: +cancel_batch(..., batch)
+PushStream: +cancel_batches()
+
+class PushStreamAddParty
+PushStreamAddParty: +add_party(..., parties, batch)
+
+class PushStreamAdd
+PushStreamAdd: +add(..., msg, batch)
+
+class PushStreamSingle
+PushStreamSingle: +push(..., msg, batch)
+
+class PushStreamSharedSingle
+PushStreamShared: +push(..., msg, parties, batch)
+
+SharedPrivateChannels ..|> Channels
+
+StreamBatches -- PushStream
+StreamFlags -- PushStreamAdd
+
+PushStreamAddParty --|> PushStream
+PushStreamAdd --|> PushStream
+
+PushStreamSingle --|> PushStreamAdd
+PushStreamSharedSingle --|> PushStreamAdd
+PushStreamSharedSingle --|> PushStreamAddParties
+
+Addrs --o StreamSelector
+Channels --o StreamSelector
+SharedPrivateChannelStream -- SharedPrivateChannels
+
+CodecStream ..|> PushStream
+CodecStream ..|> PushStreamAdd
+CodecStream ..|> PushStreamAddParty
+CodecStream ..|> PushStreamSingle
+
+SharedPrivateChannelStream ..|> PushStream
+SharedPrivateChannelStream ..|> PushStreamAdd
+SharedPrivateChannelStream ..|> PushStreamSharedSingle
+
+StreamMulticaster ..|> PushStream
+StreamMulticaster ..|> PushStreamAdd
+StreamMulticaster ..|> PushStreamSharedSingle
+
+StreamSelector ..|> PushStream
+StreamSelector ..|> PushStreamAdd
+StreamSelector ..|> PushStreamSingle
+StreamSelector ..|> PushStreamSharedSingle
+```
+
+Note: This trait hierarchy is slated to be revised, eliminating `PushStreamAddParties`, and moving the `create` functionality into the leaf traits.  This will simplify things a good bit.
+
 
 ## Trait Hierarchy
 
