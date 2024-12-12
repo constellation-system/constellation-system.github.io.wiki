@@ -27,11 +27,11 @@ The peer component has four primary communications needs:
 
 1. Communications between peers
     * Distribution of transaction requests, consensus results, and state objects.
-        * This largely consists of distribution of large objects and state updates, though this can proceed slowly, and does not need to uphold any synchronization guarantees
+        * This largely consists of [distribution of large objects](https://github.com/constellation-system/constellation-system.github.io/wiki/Large%E2%80%90Object-Channels) and state updates, though this can proceed slowly, and does not need to uphold any synchronization guarantees
 1. Communications with consensus components
     * Dispatching consensus requests in the form of hashes.  This may also take the form of batches of hashes.  Hashes theoretically need only be sent to a single consensus party.
     * Receiving consensus batch notifications, consisting of sets of hashes.
-    * Receiving consensus seals.  These notably do not fit into a single far-link channel packet.
+    * Receiving consensus seals.  These notably do not fit into a single far channel packet.
     * In dynamic consensus pools, providing large objects (consensus pool configuration changes) to consensus parties.
 1. Communications with clients
     * Receiving transaction requests.  These will be potentially arbitrary-sized requests.
