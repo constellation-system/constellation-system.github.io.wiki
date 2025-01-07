@@ -43,7 +43,7 @@ Release candidate branches: branches from `devel` leading up to a release, on wh
 
 ## Feature Branch Management
 
-All development should take place on feature branches.  Changes should never be committed directly to `devel` or a `release-X` branch in most cases.  The only exceptions to this are to fix specific issues, such a botched merge.  Feature branches are created off of a target (usually `devel` or a `release-X` branch) in order to work on a specific feature or set of features.  For large or complex features worked on by many people, a feature branch may itself act as a mini-`devel`, and may institute its own maturity practices and quality gates.  This will generally be done with the approval of the project.
+All development should take place on feature branches.  Changes should never be committed directly to `devel` or a `release/X` branch in most cases.  The only exceptions to this are to fix specific issues, such a botched merge.  Feature branches are created off of a target (usually `devel` or a `release/X` branch) in order to work on a specific feature or set of features.  For large or complex features worked on by many people, a feature branch may itself act as a mini-`devel`, and may institute its own maturity practices and quality gates.  This will generally be done with the approval of the project.
 
 Feature branches will always be squashed before being committed back to their target; thus, they may be squashed and/or rebased as convenience dictates.
 
