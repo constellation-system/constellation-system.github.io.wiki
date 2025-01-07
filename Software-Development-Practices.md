@@ -78,6 +78,6 @@ The following are the milestones for release engineering:
 * **Satisfactory Coverage**: Unit test coverage has reached the point where it is considered satisfactory, as have system and end-to-end tests.  Stress-tests are considered to be sufficient.  User testing has expanded to the point where it provides suitable input.
 * **Zero-Bug Backlog**: This refers to a point where there are no outstanding issues targeted at the current release older than 24 hours.  This alone does not ensure stability, but rather than the backlog of issues has been cleared.
 * **Code Freeze**: Development ceases, and only approved changes are committed past this point.  Pre-release code review and documentation begins.  All changes must correspond to critical issues identified in code review, or bugs identified in testing.
-Release Candidate: Release candidates are tagged and subsequently put through pre-release testing.
+* Release Candidate: Release candidates are tagged and subsequently put through pre-release testing.
 * **Quiet Period**: The release candidate is subjected to release testing (including stress-, user-, and field-testing for a specific length of time.  It must undergo testing for this period without any critical issues being identified.  Once it passes this period, it is considered certified for release.
 * **Release**: Branches are updated and merged as necessary, language-specific packages are created and uploaded, OS-specific installation packages are generated and distributed, and any release announcements are made.
