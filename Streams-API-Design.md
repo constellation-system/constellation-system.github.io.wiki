@@ -106,16 +106,14 @@ StreamSelector ..|> PushStreamSharedSingle
 StreamSelector ..|> PushStreamPrivateSingle
 ```
 
-Note: This trait hierarchy is slated to be revised, eliminating `PushStreamAddParties`, and moving the `create` functionality into the leaf traits.  This will simplify things a good bit.
-
-
 ## Trait Hierarchy
 
 The trait hierarchy for the push stream API is designed around batching as the foundational abstraction, with sending of single messages as a derived form.  The base of the hierarchy provides the means to create, finish, and cancel batches.  The hierarchy has a logical split between shared and private streams following that, largely over the issue of whether receiving counterparties need to be specified for single messages.  The following as a summary of each trait in the hierarchy:
-* `PushStream`: The root trait in the hierarchy.  This trait provides functionality for creating, finishing, and canceling batches.  Adding of messages to batches is supported by the PushStreamAdd trait, which is separate only because of the additional type parameter for the message type.  Notably, batches are not atomic, and canceling an unfinished batch does not guarantee that none of the messages added to it will not be, or have not been sent.
+* `PushStream`: The root trait in the hierarchy.  This trait provides functionality for finishing and canceling batches.  Adding of messages to batches is supported by the PushStreamAdd trait, which is separate only because of the additional type parameter for the message type.  Notably, batches are not atomic, and canceling an unfinished batch does not guarantee that none of the messages added to it will not be, or have not been sent.
 * `PushStreamAdd`: Provides functionality for adding messages to a batch.  Note that batching is not atomic, and it is an entirely valid implementation of batching semantics to simply send messages as soon as they are "added" to a batch (CodecStream does exactly this).  This trait is logically part of PushStream, and is only separate because of ambiguity issues arising from the fact that only add takes an argument of type T (the type of messages).
-* `PushStreamAddParties`: Provides functionality for adding recipient parties to a batch.  This should only be implemented by streams that represent shared multicast streams.  The semantics of batching is such that all parties should generally be added to a batch before any messages are added.  This trait does not extend `PushStreamAdd`, because doing so would introduce type ambiguities arising from the fact that none of its functions use the type T of messages.
-* `PushStreamSingle`: Provides functionality for sending a single message to a single counterparty.  This should only be implemented by private unicast streams, and should be implemented by all such streams.
+* `PushStreamPrivate`: Provides functionality for creating batches on streams with a single recipient party.
+* `PushStreamShared`: Provides functionality for creating batches on streams with a multiple recipient parties.  This differs from the private batch creation trait, in that the create functionality takes a set of parties that will receive the batch.
+* `PushStreamPrivateSingle`: Provides functionality for sending a single message to a single counterparty.  This should only be implemented by private unicast streams, and should be implemented by all such streams.
 * `PushStreamSharedSingle`: Provides functionality for sending a single message to multiple counterparties.  This should only be implemented by shared multicast streams, and should be implemented by all such streams.
 
 Additionally, there are several "helper" traits that are used to abstract functionality of associated types in the main trait hierarchy:
