@@ -45,45 +45,39 @@ class StreamMulticaster
 class SharedPrivateChannelStream
 class CodecStream
 
-class StreamBatches
-StreamBatches: +batch(stream)
-StreamBatches: +add_batch(stream, batch)
-
-class StreamFlags
-StreamFlags: set(stream)
-StreamFlags: is_set(stream)
-
 class SharedPrivateChannels
 
 class PushStream
-PushStream: +start_batch(...)
 PushStream: +finish_batch(..., batch)
 PushStream: +cancel_batch(..., batch)
 PushStream: +cancel_batches()
 
-class PushStreamAddParty
-PushStreamAddParty: +add_party(..., parties, batch)
-
 class PushStreamAdd
 PushStreamAdd: +add(..., msg, batch)
 
-class PushStreamSingle
-PushStreamSingle: +push(..., msg, batch)
+class PushStreamPrivate
+PushStreamPrivate: +start_batch(...)
+
+class PushStreamShared
+PushStreamShared: +start_batch(parties, ...)
+
+class PushStreamPrivateSingle
+PushStreamPrivateSingle: +push(..., msg, batch)
 
 class PushStreamSharedSingle
-PushStreamShared: +push(..., msg, parties, batch)
+PushStreamSharedSingle: +push(..., msg, parties, batch)
 
 SharedPrivateChannels ..|> Channels
 
-StreamBatches -- PushStream
-StreamFlags -- PushStreamAdd
-
-PushStreamAddParty --|> PushStream
+PushStreamPrivate --|> PushStream
+PushStreamShared --|> PushStream
 PushStreamAdd --|> PushStream
 
-PushStreamSingle --|> PushStreamAdd
+PushStreamPrivateSingle --|> PushStreamAdd
+PushStreamPrivateSingle --|> PushStreamPrivate
+
 PushStreamSharedSingle --|> PushStreamAdd
-PushStreamSharedSingle --|> PushStreamAddParties
+PushStreamSharedSingle --|> PushStreamShared
 
 Addrs --o StreamSelector
 Channels --o StreamSelector
@@ -91,21 +85,25 @@ SharedPrivateChannelStream -- SharedPrivateChannels
 
 CodecStream ..|> PushStream
 CodecStream ..|> PushStreamAdd
-CodecStream ..|> PushStreamAddParty
-CodecStream ..|> PushStreamSingle
+CodecStream ..|> PushStreamPrivate
+CodecStream ..|> PushStreamPrivateSingle
 
 SharedPrivateChannelStream ..|> PushStream
 SharedPrivateChannelStream ..|> PushStreamAdd
-SharedPrivateChannelStream ..|> PushStreamSharedSingle
+SharedPrivateChannelStream ..|> PushStreamPrivate
+SharedPrivateChannelStream ..|> PushStreamPrivateSingle
 
 StreamMulticaster ..|> PushStream
 StreamMulticaster ..|> PushStreamAdd
+StreamMulticaster ..|> PushStreamShared
 StreamMulticaster ..|> PushStreamSharedSingle
 
 StreamSelector ..|> PushStream
 StreamSelector ..|> PushStreamAdd
-StreamSelector ..|> PushStreamSingle
+StreamSelector ..|> PushStreamPrivate
+StreamSelector ..|> PushStreamShared
 StreamSelector ..|> PushStreamSharedSingle
+StreamSelector ..|> PushStreamPrivateSingle
 ```
 
 Note: This trait hierarchy is slated to be revised, eliminating `PushStreamAddParties`, and moving the `create` functionality into the leaf traits.  This will simplify things a good bit.
