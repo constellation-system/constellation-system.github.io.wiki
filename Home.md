@@ -47,8 +47,7 @@ architecture-beta
     group consensus(server)[Consensus]
 
     service client1(server)[Client]
-    service client2(server)[Client]
-    service peer(server)[Peer]
+    service peer1(server)[Peer]
     service processor1(server)[Processor]
     service processor2(server)[Processor]
     service consensus1(server)[Consensus] in consensus
@@ -56,11 +55,10 @@ architecture-beta
     service consensus3(server)[Consensus] in consensus
     service consensus4(server)[Consensus] in consensus
 
-    client1:B -- T:peer
-    client2:B -- T:peer
-    peer:R -- L:processor1
-    peer:R -- L:processor2
-    peer:B -- T:consensus1
+    client1:B -- T:peer1
+    processor1:R -- L:peer1
+    processor2:R -- L:peer1
+    peer1:B -- T:consensus1{group}
     consensus1:R -- L:consensus2
     consensus3:R -- L:consensus4
     consensus1:B -- T:consensus3
