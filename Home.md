@@ -46,19 +46,22 @@ Constellation's deployment architecture consists of a number of _components_ con
 architecture-beta
     group consensus(server)[Consensus]
 
-    service client1(server)[Client]
+    service client1(server)[Clients]
     service peer1(server)[Peer]
-    service processor1(server)[Processor]
-    service processor2(server)[Processor]
+    service peer2(server)[Peer]
+    service processor1(server)[Processors]
+    service processor2(server)[Processors]
     service consensus1(server)[Consensus] in consensus
     service consensus2(server)[Consensus] in consensus
     service consensus3(server)[Consensus] in consensus
     service consensus4(server)[Consensus] in consensus
 
-    client1:B -- T:peer1
-    processor1:R -- L:peer1
-    processor2:R -- L:peer1
-    peer1:B -- T:consensus1{group}
+    client1:R -- L:peer1
+    client1:R -- L:peer2
+    peer1:T -- B:processor1
+    peer1:R -- L:consensus1{group}
+    peer2:B -- T:processor2
+    peer2:R -- L:consensus3{group}
     consensus1:R -- L:consensus2
     consensus3:R -- L:consensus4
     consensus1:B -- T:consensus3
