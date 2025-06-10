@@ -42,6 +42,33 @@ Clients interact with a Constellation application by sending requests (queries o
 
 Constellation's deployment architecture consists of a number of _components_ connected by various types of channels.  The following diagram shows a high-level view of the different components and channels, and how they connect with one another.
 
+```mermaid
+architecture-beta
+    group consensus(server)[Consensus]
+
+    service client1(server)[Client]
+    service client2(server)[Client]
+    service peer(server)[Peer]
+    service processor1(server)[Processor]
+    service processor2(server)[Processor]
+    service consensus1(server)[Consensus] in consensus
+    service consensus2(server)[Consensus] in consensus
+    service consensus3(server)[Consensus] in consensus
+    service consensus4(server)[Consensus] in consensus
+
+    client1:B -- T:peer
+    client2:B -- T:peer
+    peer:R -- L:processor1
+    peer:R -- L:processor2
+    peer:B -- T:consensus1
+    consensus1:R -- L:consensus2
+    consensus3:R -- L:consensus4
+    consensus1:B -- T:consensus3
+    consensus2:B -- T:consensus4
+    consensus1:R -- L:consensus4
+    consensus3:R -- L:consensus2
+```
+
 ![Component Diagram](https://github.com/user-attachments/assets/af4c7770-6cae-43a1-ba49-e5d0cf9a0c73)
 
 Each component here is a software component, which may be embedded into a larger application, or may be run as a standalone executable.  Constellation's architecture resists associating components with individual machines or "nodes", as multiple components may be deployed to the same machine, or spread amongst several (among other things, this makes hardware-level isolation transparent).
